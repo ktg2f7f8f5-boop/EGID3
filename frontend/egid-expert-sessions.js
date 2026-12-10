@@ -62,6 +62,10 @@
     submit.style.cssText = "justify-self:start";
     form.append(submit);
     const feedback = el("div", { role: "status", "aria-live": "polite", style: "font-size:12px;margin:10px 0;color:var(--text-muted)" });
+    const calendarPanel = el("section", { style: "margin:12px 0;padding:12px;border:1px solid var(--border,#667085);border-radius:12px" });
+    calendarPanel.append(el("h3", { text: "تقويم الجلسات — الأيام السبعة القادمة", style: "font-size:16px;margin:0 0 8px" }));
+    const calendarGrid = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px" });
+    calendarPanel.append(calendarGrid);
     const list = el("div", { style: "display:grid;gap:10px;margin-top:12px" });
     const availabilityPanel = el("section", { style: "margin-top:18px;padding:12px;border:1px solid var(--border,#667085);border-radius:12px" });
     availabilityPanel.append(el("h3", { text: "ساعات توافر الخبراء الأسبوعية", style: "font-size:16px;margin:0 0 6px" }));
@@ -83,7 +87,7 @@
     const availabilityFeedback = el("div", { role: "status", "aria-live": "polite", style: "font-size:12px;margin:8px 0;color:var(--text-muted)" });
     const availabilityList = el("div", { style: "display:grid;gap:6px" });
     availabilityPanel.append(availabilityForm, availabilityFeedback, availabilityList);
-    panel.append(heading, note, form, feedback, list, availabilityPanel);
+    panel.append(heading, note, form, feedback, calendarPanel, list, availabilityPanel);
     if (anchor === document.body) anchor.append(panel); else anchor.after(panel);
 
     function statusText(row) {
@@ -100,6 +104,27 @@
         return;
       }
       feedback.textContent = result.data.length ? "المواعيد المسجلة: " + result.data.length : "لا توجد جلسات مسجلة حتى الآن.";
+      calendarGrid.replaceChildren();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      for (let offset = 0; offset < 7; offset += 1) {
+        const day = new Date(today);
+        day.setDate(today.getDate() + offset);
+        const key = [day.getFullYear(), String(day.getMonth() + 1).padStart(2, "0"), String(day.getDate()).padStart(2, "0")].join("-");
+        const dayCard = el("div", { style: "min-height:84px;padding:8px;border:1px solid var(--border,#667085);border-radius:9px;background:var(--surface-2,rgba(120,130,140,.05))" });
+        dayCard.append(el("strong", { text: day.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "short" }), style: "font-size:12px" }));
+        const sessions = result.data.filter((item) => {
+          if (!item.scheduled_start) return false;
+          const date = new Date(String(item.scheduled_start).replace(" ", "T"));
+          return !Number.isNaN(date.getTime()) && [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-") === key;
+        });
+        if (!sessions.length) dayCard.append(el("p", { text: "لا توجد جلسات", style: "font-size:11px;color:var(--text-muted);margin:8px 0 0" }));
+        sessions.forEach((item) => {
+          const time = new Date(String(item.scheduled_start).replace(" ", "T")).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+          dayCard.append(el("p", { text: time + " · " + safe(item.name) + " · " + safe(item.session_status), style: "font-size:11px;margin:7px 0 0;padding-top:6px;border-top:1px solid var(--border,#667085)" }));
+        });
+        calendarGrid.append(dayCard);
+      }
       result.data.forEach((row) => {
         const card = el("article", { style: "padding:12px;border:1px solid var(--border,#667085);border-radius:10px" });
         card.append(el("strong", { text: safe(row.name) + " · " + safe(row.session_status) }));
@@ -205,7 +230,6 @@
       } else feedback.textContent = "تعذر إرسال الطلب. تأكد من تسجيل الدخول وربط رقم طلب خدمة يخص حسابك." + (result.error ? " " + result.error : "");
     });
     refresh.addEventListener("click", async () => { await load(); await loadAvailability(); });
-    root.addEventListener("egid:connection-change", () => { if (root.EGIDApi.status().online) load(); });
     load();
     loadAvailability();
   }
