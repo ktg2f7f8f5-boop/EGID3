@@ -1,0 +1,121 @@
+{
+  "doctype": "DocType",
+  "name": "Expert Availability",
+  "module": "Professional Services",
+  "custom": 0,
+  "istable": 0,
+  "is_submittable": 0,
+  "autoname": "format:EAV-{#####}",
+  "engine": "InnoDB",
+  "track_changes": 1,
+  "field_order": [
+    "expert_user",
+    "weekday",
+    "start_time",
+    "end_time",
+    "valid_from",
+    "valid_until",
+    "session_mode",
+    "enabled",
+    "availability_notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "expert_user",
+      "label": "Expert User",
+      "fieldtype": "Link",
+      "options": "User",
+      "reqd": 1
+    },
+    {
+      "fieldname": "weekday",
+      "label": "Weekday",
+      "fieldtype": "Select",
+      "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday",
+      "reqd": 1
+    },
+    {
+      "fieldname": "start_time",
+      "label": "Available From",
+      "fieldtype": "Time",
+      "reqd": 1
+    },
+    {
+      "fieldname": "end_time",
+      "label": "Available Until",
+      "fieldtype": "Time",
+      "reqd": 1
+    },
+    {
+      "fieldname": "valid_from",
+      "label": "Valid From",
+      "fieldtype": "Date"
+    },
+    {
+      "fieldname": "valid_until",
+      "label": "Valid Until",
+      "fieldtype": "Date"
+    },
+    {
+      "fieldname": "session_mode",
+      "label": "Session Mode",
+      "fieldtype": "Select",
+      "options": "Any\nOnline\nIn Person\nPhone",
+      "default": "Any"
+    },
+    {
+      "fieldname": "enabled",
+      "label": "Enabled",
+      "fieldtype": "Check",
+      "default": 1
+    },
+    {
+      "fieldname": "availability_notes",
+      "label": "Notes",
+      "fieldtype": "Small Text"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "EGID Service Provider",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "EGID Case Officer",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "EGID Reviewer",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "EGID Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1
+    },
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1,
+      "share": 1
+    }
+  ],
+  "sort_field": "weekday",
+  "sort_order": "ASC"
+}
