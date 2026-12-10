@@ -3,7 +3,8 @@
 Hosting is intentionally undecided. This checklist is provider-neutral and targets a disposable test environment.
 
 ## Before provisioning
-- [ ] Choose where the non-production environment will run (managed, cloud VM, or local server).
+- [x] Hosting provider intentionally deferred until disposable test deployment passes.
+- [ ] Choose local VM or isolated temporary VM for the disposable test environment.
 - [ ] Confirm the selected host supports Debian 13+ or Ubuntu 24.04+.
 - [ ] Confirm CPU, RAM, storage and backup capacity after workload sizing; no sizing assumption is made in this scaffold.
 - [ ] Confirm data residency, access ownership and recovery expectations.
