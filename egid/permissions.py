@@ -2,7 +2,7 @@ import frappe
 
 STAFF_WIDE_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager"}
 BUSINESS_ROLES = {"EGID Investor", "EGID Broker", "EGID Case Officer", "EGID Service Provider", "EGID Reviewer", "EGID Manager"}
-PROTECTED = {"Investor Profile", "Industrial Asset", "Brokerage Request", "Investor Journey", "Professional Service Request", "Investor Appointment", "EGID Audit Event", "EGID Finance Handoff", "Expert Session"}
+PROTECTED = {"Investor Profile", "Industrial Asset", "Brokerage Request", "Investor Journey", "Professional Service Request", "Investor Appointment", "EGID Audit Event", "EGID Finance Handoff", "Expert Session", "Expert Availability"}
 
 
 def _user(user=None):
@@ -58,6 +58,8 @@ def _record_allowed(doc, user, ptype):
         if ptype == "read":
             return doc.investor == own or ("EGID Service Provider" in roles and doc.expert_user == user) or _staff(user)
         return ("EGID Service Provider" in roles and doc.expert_user == user) or _staff(user)
+    if doc.doctype == "Expert Availability":
+        return (doc.expert_user == user and "EGID Service Provider" in roles) or _staff(user) if ptype in {"read", "write"} else _staff(user)
     if doc.doctype == "EGID Audit Event":
         return ptype == "read" and "EGID Manager" in roles
     if doc.doctype == "EGID Finance Handoff":
@@ -108,6 +110,8 @@ def _query(doctype, user=None):
         if "EGID Service Provider" in roles:
             parts.append("expert_user = " + esc(user))
         return "(" + " OR ".join(parts) + ")" if parts else "1=0"
+    if doctype == "Expert Availability":
+        return "expert_user = " + esc(user) if "EGID Service Provider" in roles else "1=0"
     return "1=0"
 
 
@@ -128,3 +132,6 @@ def egid_audit_event_query(user=None):
 def egid_finance_handoff_query(user=None):
     roles = _roles(user)
     return None if ("EGID Manager" in roles or "System Manager" in roles) else "1=0"
+
+
+def expert_availability_query(user=None): return _query("Expert Availability", user)
