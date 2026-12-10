@@ -53,3 +53,31 @@ def test_frontend_adapter_exposes_expert_session_api_methods():
     assert "listMyExpertSessions" in source
     assert "manageExpertSession" in source
     assert "egid.api.expert_sessions.request_expert_session" in source
+
+
+def test_expert_availability_doctype_and_scoped_api_exist():
+    schema = (ROOT / "egid/professional_services/doctype/expert_availability/expert_availability.json").read_text()
+    api = (ROOT / "egid/api/expert_sessions.py").read_text()
+    for field in ("expert_user", "weekday", "start_time", "end_time", "valid_from", "valid_until", "enabled"):
+        assert f'"fieldname": "{field}"' in schema
+    assert "def get_my_expert_availability(" in api
+    assert "def save_expert_availability(" in api
+    assert "def delete_expert_availability(" in api
+    assert "Experts may manage only their own availability." in api
+
+
+def test_session_notifications_cover_in_app_and_email():
+    api = (ROOT / "egid/api/expert_sessions.py").read_text()
+    assert '"doctype": "Notification Log"' in api
+    assert "frappe.sendmail(" in api
+    assert '_notify_session(doc, "new session requested")' in api
+    assert '_notify_session(doc, "updated: " + changed)' in api
+
+
+def test_expert_availability_permissions_are_registered():
+    hooks = (ROOT / "egid/hooks.py").read_text()
+    permissions = (ROOT / "egid/permissions.py").read_text()
+    assert '"Expert Availability": "egid.permissions.expert_availability_query"' in hooks
+    assert '"Expert Availability": "egid.permissions.has_permission"' in hooks
+    assert 'doc.expert_user == user' in permissions
+    assert 'def expert_availability_query(user=None)' in permissions
