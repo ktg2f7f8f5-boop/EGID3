@@ -137,9 +137,25 @@
     marketGrid.after(card);
   }
 
+  function loadExpertSessions() {
+    if (document.getElementById("egid-expert-sessions-script")) return;
+    const bridgeScript = document.querySelector('script[src*="egid-v4-frappe-bridge.js"]');
+    const src = bridgeScript ? new URL("egid-expert-sessions.js", bridgeScript.src).href : "frontend/egid-expert-sessions.js";
+    const script = document.createElement("script");
+    script.id = "egid-expert-sessions-script";
+    script.src = src;
+    script.defer = true;
+    script.onerror = function () {
+      const node = document.getElementById("egid-backend-status");
+      if (node) node.textContent += " · تعذر تحميل واجهة تنسيق جلسات الخبراء.";
+    };
+    document.head.append(script);
+  }
+
   function init() {
     if (!window.EGIDApi) return;
     configure();
+    loadExpertSessions();
     installHealthCheck();
     installSaveHook();
     installCatalog();
