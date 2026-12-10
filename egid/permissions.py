@@ -59,7 +59,7 @@ def _record_allowed(doc, user, ptype):
             return doc.investor == own or ("EGID Service Provider" in roles and doc.expert_user == user) or _staff(user)
         return ("EGID Service Provider" in roles and doc.expert_user == user) or _staff(user)
     if doc.doctype == "Expert Availability":
-        return (doc.expert_user == user and "EGID Service Provider" in roles) or _staff(user) if ptype in {"read", "write"} else _staff(user)
+        return (doc.expert_user == user and "EGID Service Provider" in roles) or _staff(user) if ptype in {"read", "write", "create"} else _staff(user)
     if doc.doctype == "EGID Audit Event":
         return ptype == "read" and "EGID Manager" in roles
     if doc.doctype == "EGID Finance Handoff":
