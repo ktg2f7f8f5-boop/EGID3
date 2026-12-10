@@ -39,3 +39,10 @@ def test_expert_session_record_permissions_are_registered():
     assert '"Expert Session": "egid.permissions.has_permission"' in hooks
     assert 'doc.expert_user == user' in permissions
     assert 'def expert_session_query(user=None)' in permissions
+
+def test_expert_assignment_propagates_to_service_request_for_scoped_access():
+    source = (ROOT / "egid/api/expert_sessions.py").read_text()
+    permissions = (ROOT / "egid/permissions.py").read_text()
+    assert 'frappe.db.set_value("Professional Service Request", doc.service_request, "assigned_to", doc.expert_user)' in source
+    assert 'doc.assigned_to == user' in permissions
+    assert 'assigned_to = " + esc(user)' in permissions
