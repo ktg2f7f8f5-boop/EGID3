@@ -3,8 +3,9 @@ on:
   pull_request:
     paths: ["egid/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
   push:
-    branches: ["codex/egid-frappe-erpnext-p1"]
+    branches: ["codex/egid3-phase3-foundation"]
     paths: ["egid/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
