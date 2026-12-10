@@ -65,3 +65,20 @@ def test_investor_can_read_only_own_service_requests(monkeypatch):
     query = permissions.professional_service_request_query(user="test-user")
     assert query == "investor = 'INVESTOR-A'"
     assert "assigned_to" not in query
+
+
+
+def test_unmapped_user_with_unknown_role_fails_closed(monkeypatch):
+    permissions = _load_permissions(
+        monkeypatch, {"Unrecognized EGID Role"}, own_profile=None
+    )
+    request = SimpleNamespace(
+        doctype="Professional Service Request",
+        investor="INVESTOR-A",
+        assigned_to="test-user",
+    )
+
+    assert permissions.has_permission(
+        request, user="test-user", permission_type="read"
+    ) is False
+    assert permissions.professional_service_request_query(user="test-user") == "1=0"
