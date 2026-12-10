@@ -90,3 +90,13 @@ def industrial_asset_query(user=None): return _query("Industrial Asset", user)
 def brokerage_request_query(user=None): return _query("Brokerage Request", user)
 def investor_journey_query(user=None): return _query("Investor Journey", user)
 def professional_service_request_query(user=None): return _query("Professional Service Request", user)
+
+
+def egid_audit_event_query(user=None):
+    roles = _roles(user)
+    return None if ("EGID Manager" in roles or "System Manager" in roles) else "1=0"
+
+
+def egid_finance_handoff_query(user=None):
+    roles = _roles(user)
+    return None if ("EGID Manager" in roles or "System Manager" in roles) else "1=0"
