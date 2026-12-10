@@ -1,0 +1,22 @@
+{
+  "doctype":"DocType","name":"EGID Finance Handoff","module":"Investor Management","custom":0,"istable":0,"is_submittable":0,
+  "autoname":"format:EFH-{#####}","engine":"InnoDB","track_changes":1,"allow_rename":0,
+  "field_order":["source_doctype","source_name","investor","handoff_purpose","handoff_status","justification","requested_by","requested_at","reviewed_by","reviewed_at","review_notes","erpnext_reference_doctype","erpnext_reference_name"],
+  "fields":[
+    {"fieldname":"source_doctype","label":"Source DocType","fieldtype":"Select","reqd":1,"options":"Brokerage Request\nProfessional Service Request"},
+    {"fieldname":"source_name","label":"Source Request","fieldtype":"Dynamic Link","options":"source_doctype","reqd":1},
+    {"fieldname":"investor","label":"Investor","fieldtype":"Link","options":"Investor Profile","reqd":1},
+    {"fieldname":"handoff_purpose","label":"Handoff Purpose","fieldtype":"Select","reqd":1,"options":"Commercial Closeout\nBilling Review\nProcurement Review"},
+    {"fieldname":"handoff_status","label":"Handoff Status","fieldtype":"Select","reqd":1,"options":"Pending Review\nAccepted\nRejected\nCancelled"},
+    {"fieldname":"justification","label":"Justification","fieldtype":"Small Text"},
+    {"fieldname":"requested_by","label":"Requested By","fieldtype":"Link","options":"User","reqd":1},
+    {"fieldname":"requested_at","label":"Requested At","fieldtype":"Datetime","reqd":1},
+    {"fieldname":"reviewed_by","label":"Reviewed By","fieldtype":"Link","options":"User"},
+    {"fieldname":"reviewed_at","label":"Reviewed At","fieldtype":"Datetime"},
+    {"fieldname":"review_notes","label":"Review Notes","fieldtype":"Small Text"},
+    {"fieldname":"erpnext_reference_doctype","label":"ERPNext Reference DocType","fieldtype":"Data"},
+    {"fieldname":"erpnext_reference_name","label":"ERPNext Reference Name","fieldtype":"Data"}
+  ],
+  "permissions":[{"role":"System Manager","read":1,"write":1,"create":1,"report":1,"export":1}],
+  "sort_field":"requested_at","sort_order":"DESC"
+}

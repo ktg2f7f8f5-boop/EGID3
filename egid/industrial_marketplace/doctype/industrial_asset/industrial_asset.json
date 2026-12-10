@@ -1,0 +1,99 @@
+{
+  "doctype": "DocType",
+  "name": "Industrial Asset",
+  "module": "Industrial Marketplace",
+  "custom": 0,
+  "istable": 0,
+  "is_submittable": 0,
+  "autoname": "format:IAS-{#####}",
+  "engine": "InnoDB",
+  "track_changes": 1,
+  "allow_rename": 0,
+  "field_order": [
+    "asset_title",
+    "asset_type",
+    "owner_investor",
+    "governorate",
+    "industrial_zone",
+    "area_sqm",
+    "asking_price",
+    "currency",
+    "listing_status"
+  ],
+  "fields": [
+    {
+      "fieldname": "asset_title",
+      "label": "Asset Title",
+      "fieldtype": "Data",
+      "reqd": 1
+    },
+    {
+      "fieldname": "asset_type",
+      "label": "Asset Type",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Industrial Land\nFactory\nWarehouse\nIndustrial Unit\nOther"
+    },
+    {
+      "fieldname": "owner_investor",
+      "label": "Owner / Representative",
+      "fieldtype": "Link",
+      "reqd": 1,
+      "options": "Investor Profile"
+    },
+    {
+      "fieldname": "governorate",
+      "label": "Governorate",
+      "fieldtype": "Data",
+      "reqd": 0
+    },
+    {
+      "fieldname": "industrial_zone",
+      "label": "Industrial Zone",
+      "fieldtype": "Data",
+      "reqd": 0
+    },
+    {
+      "fieldname": "area_sqm",
+      "label": "Area (sqm)",
+      "fieldtype": "Float",
+      "reqd": 0
+    },
+    {
+      "fieldname": "asking_price",
+      "label": "Asking Price",
+      "fieldtype": "Currency",
+      "reqd": 0
+    },
+    {
+      "fieldname": "currency",
+      "label": "Currency",
+      "fieldtype": "Link",
+      "reqd": 0,
+      "options": "Currency"
+    },
+    {
+      "fieldname": "listing_status",
+      "label": "Listing Status",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Draft\nPending Review\nApproved\nPublished\nReserved\nClosed\nArchived"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1,
+      "share": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

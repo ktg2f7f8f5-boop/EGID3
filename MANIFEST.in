@@ -1,0 +1,1 @@
+recursive-include egid *.json *.js *.css *.html *.md *.txt

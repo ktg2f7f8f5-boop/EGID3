@@ -1,0 +1,15 @@
+{
+  "doctype":"DocType","name":"EGID Audit Event","module":"Investor Management","custom":0,"istable":0,"is_submittable":0,
+  "autoname":"format:EVT-{#####}","engine":"InnoDB","track_changes":0,"allow_rename":0,
+  "field_order":["event_type","reference_doctype","reference_name","actor","event_timestamp","details"],
+  "fields":[
+    {"fieldname":"event_type","label":"Event Type","fieldtype":"Data","reqd":1},
+    {"fieldname":"reference_doctype","label":"Reference DocType","fieldtype":"Data","reqd":1},
+    {"fieldname":"reference_name","label":"Reference Name","fieldtype":"Data","reqd":1},
+    {"fieldname":"actor","label":"Actor","fieldtype":"Link","options":"User","reqd":1},
+    {"fieldname":"event_timestamp","label":"Event Timestamp","fieldtype":"Datetime","reqd":1},
+    {"fieldname":"details","label":"Details","fieldtype":"Small Text"}
+  ],
+  "permissions":[{"role":"System Manager","read":1,"report":1,"export":1}],
+  "sort_field":"event_timestamp","sort_order":"DESC"
+}
