@@ -17,13 +17,19 @@
     if (payload !== undefined) headers["Content-Type"] = "application/json";
     if (root.csrf_token) headers["X-Frappe-CSRF-Token"] = root.csrf_token;
     const suffix = query ? "?" + new URLSearchParams(query).toString() : "";
+    let reachedServer = false;
     try {
       const response = await fetch(baseUrl + "/api/method/" + method + suffix, { method: payload === undefined ? "GET" : "POST", credentials: "include", headers, body: payload === undefined ? undefined : JSON.stringify(payload) });
+      reachedServer = true;
       const body = await response.json().catch(() => ({}));
       if (!response.ok || body.exc) throw new Error(body._server_messages || body.message || ("HTTP " + response.status));
       setState({ mode: "connected", online: true, error: null });
       return { source: "backend", data: body.message };
     } catch (error) {
+      if (reachedServer) {
+        setState({ mode: "connected", online: true, error: String(error && error.message || error) });
+        return { source: "backend", data: null, error: state.error };
+      }
       setState({ mode: "demo", online: false, error: String(error && error.message || error) });
       return { source: "demo", data: null, error: state.error };
     }
