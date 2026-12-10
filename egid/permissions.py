@@ -48,9 +48,7 @@ def _record_allowed(doc, user, ptype):
     if doc.doctype == "Professional Service Request":
         investor = getattr(doc, "investor", None)
         if ptype == "read":
-            # Service-provider assignment is intentionally denied until its
-            # assignment schema and provisioning workflow are verified.
-            return bool(own and investor == own) or _staff(user)
+            return bool(own and investor == own) or ("EGID Service Provider" in roles and doc.assigned_to == user) or _staff(user)
         return _staff(user)
     if doc.doctype == "Investor Appointment":
         if ptype == "read":
@@ -99,8 +97,10 @@ def _query(doctype, user=None):
         parts.append("assigned_to = " + esc(user))
         return "(" + " OR ".join(parts) + ")"
     if doctype == "Professional Service Request":
-        # Keep service-provider access closed until assignment is verified.
-        return "investor = " + esc(own) if own else "1=0"
+        parts = (["investor = " + esc(own)] if own else [])
+        if "EGID Service Provider" in roles:
+            parts.append("assigned_to = " + esc(user))
+        return "(" + " OR ".join(parts) + ")" if parts else "1=0"
     if doctype == "Investor Appointment":
         return "investor = " + esc(own) if own else "1=0"
     if doctype == "Expert Session":
