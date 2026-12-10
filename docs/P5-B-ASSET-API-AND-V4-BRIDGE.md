@@ -1,17 +1,17 @@
 # P5-B — Industrial asset API and v4 bridge
 
 ## Delivery choices
-Preserve the existing v4 visual design and demo catalog. The investor portal remains separate from staff operations in Frappe Desk. This increment adds schema-backed asset endpoints and a small browser bridge that can be loaded by the supplied v4 page.
+Preserve the v4 visual design and demo catalog. Investor-facing functions remain in the portal; staff operations remain in Frappe Desk.
 
-## Asset API
-- `egid.api.assets.list_published_assets`: Guest-readable published catalog with a strict public-field allowlist.
-- `egid.api.assets.list_my_assets`: authenticated EGID Investor only; derives the investor profile from the current session and returns only assets owned by that profile.
-- `egid.api.assets.create_my_asset`: authenticated EGID Investor only; derives owner from the session, validates the DocType's declared options and numeric inputs, and always creates a Draft asset. Browser-supplied owner and status are ignored.
+## API contract
+- `egid.api.assets.list_published_assets`: Guest-readable Published catalog with a strict public field allowlist. Its module remains free of private owner-field references to preserve the public API boundary.
+- `egid.api.owner_assets.list_my_assets`: authenticated EGID Investor only; resolves the profile from the current session and returns only that profile's assets.
+- `egid.api.owner_assets.create_my_asset`: authenticated EGID Investor only; owner is resolved server-side, the asset type is validated against the DocType options, and every new asset starts in Draft. Browser-supplied owner and status are ignored.
 
-The Industrial Asset DocType currently defines only: asset_title, asset_type, owner_investor, governorate, industrial_zone, area_sqm, asking_price, currency and listing_status. The API does not accept unmodeled image, geospatial, zoning-document or attachment fields.
+The Industrial Asset DocType currently defines only asset_title, asset_type, owner_investor, governorate, industrial_zone, area_sqm, asking_price, currency and listing_status. The API does not accept unmodeled image, geospatial or document fields.
 
 ## v4 bridge installation
-Keep the original HTML file unchanged. Add these script tags near the end of the v4 page, after its main application script and before `</body>`:
+Keep the original HTML file unchanged. Add these script tags after the v4 main application script and before `</body>`:
 
 ```html
 <script>
@@ -24,18 +24,12 @@ window.EGID_CONFIG = {
 <script src="./egid-v4-frappe-bridge.js"></script>
 ```
 
-The bridge updates the existing cloud health-check action to call the Frappe method endpoint, shows a clear connected/demo status, and adds a separately loaded published-assets panel beneath the existing market catalog. The local demo catalog is not overwritten or silently merged because its richer fields (matching, authority, licenses, utilities, coordinates and readiness) are not represented in the current Industrial Asset DocType.
+The bridge changes the cloud health-check action to call the Frappe method endpoint, displays connected/demo status, and adds a separately loaded published-assets panel. The rich local demo catalog is not overwritten or merged because its matching, authority, license, utility, coordinate and readiness fields do not exist in the current DocType.
 
-Set `ownerAssets: true` only after the site's investor-role, CSRF and cross-investor permission tests pass. The adapter sends same-origin/session cookies and the Frappe CSRF token when available. Cross-origin deployment requires explicit trusted-origin and cookie configuration; do not disable CSRF.
+Enable `ownerAssets: true` only after site-level authentication, role, CSRF and cross-investor access tests pass. Same-origin/session cookies and Frappe CSRF are used; cross-origin requires explicit trusted-origin and cookie configuration.
 
-## Safety boundaries
-- Public catalog returns Published assets only.
-- Private owner endpoints never accept an investor identifier from the browser.
-- New investor assets always start in Draft and must pass the existing review/approval/publish workflow.
-- No generic `/api/payments` bridge is used to create ERPNext accounting records.
-- No invoices, journal entries or payment entries are created by these endpoints.
-- Staff workflows remain in Frappe Desk.
-- This source increment does not claim a live Frappe connection or production deployment.
+## Safety and limits
+No finance documents are created. No investor identifier is accepted from the browser. New assets enter Draft and use the existing review/approval/publish workflow. This source increment does not claim live-site connectivity or production deployment.
 
-## Remaining P5 work
-The Investor Journey DocType currently stores one current stage and a target completion date; it does not model stage history, per-stage evidence/checklists or 13 independent stage records. No appointment/booking DocType currently exists. P5-C must add approved domain schemas and workflows before wiring those v4 functions. The existing portal endpoints for brokerage and professional services remain feature-gated and require Frappe integration tests before activation.
+## Remaining P5
+Investor Journey currently stores one current_stage and target date, not per-stage history/evidence/checklists. There is no appointment DocType. P5-C must define those schemas and workflows before wiring the 13-stage and booking UI. Brokerage and service endpoints remain feature-gated pending Frappe integration tests.
