@@ -1,10 +1,10 @@
 name: Frappe app scaffold checks
 on:
   pull_request:
-    paths: ["egid/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
+    paths: ["egid/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
   push:
     branches: ["codex/egid-frappe-erpnext-p1"]
-    paths: ["egid/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
+    paths: ["egid/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - run: python -m pip install pytest
       - run: python -m compileall -q egid setup.py
+      - run: python -m pytest -q
       - name: Validate DocType JSON
         run: |
           python - <<'PY'
