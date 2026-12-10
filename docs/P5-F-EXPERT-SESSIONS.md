@@ -14,7 +14,7 @@ Expert Sessions extend Professional Services. A client requests a consultation a
 - Added overlap checking per expert for Confirmed/Rescheduled sessions.
 - When staff assigns or reassigns an expert, the linked Professional Service Request's `assigned_to` is synchronized. The provider receives read-only access to that assigned request only; unassigned requests remain hidden.
 - Registered record-level and query-level permissions so clients see their own sessions and providers see only sessions assigned to them.
-- Added source-contract tests.
+- Added a responsive EGID v4 coordination panel for investors, experts, and staff: request submission, session listing, status changes, preferred/scheduled time entry, expert assignment, meeting mode, and location / meeting URL fields.\n- Added frontend adapter methods and bridge loading for the panel; backend permissions remain authoritative for all management actions.\n- Added source-contract tests and CI coverage for Python compilation, pytest, and DocType JSON validation.
 
 ## Lifecycle
 
@@ -28,7 +28,7 @@ Cancellation is also allowed from Requested, Proposed, and Confirmed. Completed 
 - `egid.api.expert_sessions.get_my_expert_sessions()`
 - `egid.api.expert_sessions.manage_expert_session(session_name, payload)`
 
-The investor request payload accepts: `service_request`, `session_type`, optional `preferred_start` / `preferred_end`, optional `session_mode`, and optional `investor_notes`.
+The frontend panel is loaded by `frontend/egid-v4-frappe-bridge.js`; enable the `services` feature in `EGID_V4_CONFIG.features` and configure the authenticated Frappe API base URL. The panel uses browser-local datetime inputs and submits ISO timestamps; the official EGID timezone still needs to be defined.\n\nThe investor request payload accepts: `service_request`, `session_type`, optional `preferred_start` / `preferred_end`, optional `session_mode`, and optional `investor_notes`.
 
 Staff management accepts: `expert_user`, `session_status`, `scheduled_start` / `scheduled_end`, `session_mode`, `location`, and `meeting_url`. An assigned expert may update scheduling details and status but cannot reassign the session.
 
@@ -38,8 +38,8 @@ Staff management accepts: `expert_user`, `session_status`, `scheduled_start` / `
 - Add transaction-level locking or a database-backed availability reservation to prevent concurrent booking races.
 - Define the official EGID timezone and normalize client/expert display and storage.
 - Add notification delivery (email/in-app) for requests, proposed times, confirmations, changes, cancellations, and reminders.
-- Build client and expert calendar UI, availability windows, working hours, leave/holiday rules, and calendar export/sync.
+- Add a full calendar/availability view, expert working hours, leave/holiday rules, and calendar export/sync; the current panel is a coordination form and session list, not a visual calendar or availability engine.
 - Validate online meeting hosts against an approved domain policy; the current validation accepts syntactically valid HTTP(S) URLs only.
 - Add audit trail and acceptance tests for Desk, API, reports, exports, and client/provider isolation.
 
-This is a backend foundation, not a production-ready booking system. No live Frappe deployment or end-to-end browser test has been performed.
+This is an integrated repository feature, but not yet a production-ready booking system. CI passed on commit `f5501bad702131adce65cc600db62260ed2a9190` for Python compilation, pytest, and DocType JSON validation. No live Frappe migration or end-to-end browser test has been performed.
