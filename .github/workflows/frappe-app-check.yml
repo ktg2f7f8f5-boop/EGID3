@@ -1,7 +1,7 @@
 name: Frappe app scaffold checks
 on:
   pull_request:
-    paths: ["egid/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
+    paths: ["egid/**", "frontend/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
   push:
     branches: ["codex/egid3-phase3-foundation"]
     paths: ["egid/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
@@ -20,6 +20,11 @@ jobs:
       - run: python -m pip install pytest
       - run: python -m compileall -q egid setup.py
       - run: python -m pytest -q
+      - name: Check frontend JavaScript syntax
+        run: |
+          node --check frontend/egid-api-adapter.js
+          node --check frontend/egid-v4-frappe-bridge.js
+          node --check frontend/egid-expert-sessions.js
       - name: Validate DocType JSON
         run: |
           python - <<'PY'
