@@ -1,0 +1,86 @@
+{
+  "doctype": "DocType",
+  "name": "Brokerage Request",
+  "module": "Brokerage",
+  "custom": 0,
+  "istable": 0,
+  "is_submittable": 0,
+  "autoname": "format:BRK-{#####}",
+  "engine": "InnoDB",
+  "track_changes": 1,
+  "allow_rename": 0,
+  "field_order": [
+    "investor",
+    "industrial_asset",
+    "request_type",
+    "request_status",
+    "assigned_broker",
+    "requested_at",
+    "internal_notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "investor",
+      "label": "Investor",
+      "fieldtype": "Link",
+      "reqd": 1,
+      "options": "Investor Profile"
+    },
+    {
+      "fieldname": "industrial_asset",
+      "label": "Industrial Asset",
+      "fieldtype": "Link",
+      "reqd": 1,
+      "options": "Industrial Asset"
+    },
+    {
+      "fieldname": "request_type",
+      "label": "Request Type",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Buy\nLease\nSell\nOther"
+    },
+    {
+      "fieldname": "request_status",
+      "label": "Request Status",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Submitted\nUnder Review\nQualified\nAssigned\nVisit Scheduled\nNegotiation\nWon\nLost\nCancelled"
+    },
+    {
+      "fieldname": "assigned_broker",
+      "label": "Assigned Broker",
+      "fieldtype": "Link",
+      "reqd": 0,
+      "options": "User"
+    },
+    {
+      "fieldname": "requested_at",
+      "label": "Requested At",
+      "fieldtype": "Datetime",
+      "reqd": 0
+    },
+    {
+      "fieldname": "internal_notes",
+      "label": "Internal Notes",
+      "fieldtype": "Small Text",
+      "reqd": 0
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1,
+      "share": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}
