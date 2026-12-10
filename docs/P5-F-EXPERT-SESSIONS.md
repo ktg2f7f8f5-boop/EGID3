@@ -12,6 +12,7 @@ Expert Sessions extend Professional Services. A client requests a consultation a
 - Added `get_my_expert_sessions` for investor-owned sessions, assigned-provider sessions, and staff views.
 - Added `manage_expert_session` for EGID staff and the assigned expert. Only staff may assign/reassign the expert; providers may manage only sessions assigned to their own user.
 - Added overlap checking per expert for Confirmed/Rescheduled sessions.
+- When staff assigns or reassigns an expert, the linked Professional Service Request's `assigned_to` is synchronized. The provider receives read-only access to that assigned request only; unassigned requests remain hidden.
 - Registered record-level and query-level permissions so clients see their own sessions and providers see only sessions assigned to them.
 - Added source-contract tests.
 
