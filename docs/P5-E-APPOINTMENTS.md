@@ -1,25 +1,25 @@
-# P5-E — Investor Appointments
-## Implementation note
+# P5-E — Investor appointments
 
-**Branch:** `codex/egid3-phase3-foundation`  
-**Scope:** Complete the missing Frappe DocType required by the existing appointment API.
+## Implemented
 
-## Implemented in source
-- Added `Investor Appointment` under `egid/investor_management/doctype/investor_appointment/`.
-- Added fields consumed by `egid.api.appointments`: investor, journey, appointment type, preferred and confirmed time ranges, status, location, meeting URL, request timestamp and investor notes.
-- Added server-side validation that each time range is either fully empty or has an end later than its start.
-- Added DocType role permissions for investor read access and operational staff read/write access. Existing record-level hooks continue to restrict investors to their own records; creation remains through the session-bound API.
-- Added source contract tests in `tests/test_p5e_appointments.py`.
+- Added the `Investor Appointment` DocType with investor/journey links, appointment type, preferred and confirmed time ranges, lifecycle status, location, meeting URL, request timestamp, and investor notes.
+- Added server-side validation that start/end values are supplied together and that end is later than start.
+- Added investor APIs: `get_my_appointments` lists only the session investor's records; `request_appointment` binds the new record to the authenticated investor and verifies journey ownership.
+- Added staff-only `update_appointment` for the lifecycle: Requested → Confirmed/Cancelled; Confirmed → Rescheduled/Cancelled/Completed; Rescheduled → Confirmed/Cancelled/Completed.
+- The staff update endpoint checks the caller's EGID staff role and DocType write permission, restricts mutable fields, validates meeting URLs, and rejects time ranges that overlap another Confirmed/Rescheduled appointment.
+- Added source-contract tests for the API boundary, allowed transitions, overlap predicate, and URL validation.
 
-## Deliberate limitations
-- This does not provision a Frappe site, run migrations, or prove the DocType loads on a live database.
-- Appointment confirmation/rescheduling/cancellation workflow, collision detection, timezone policy and staff transition API remain outstanding.
-- No calendar, email, WhatsApp or external scheduling integration is enabled.
-- Do not treat appointments as production-ready until the integration and authorization tests below pass.
+## Important scheduling limitation
 
-## Next acceptance gates
-1. Install the app on a disposable Frappe v16 site and run migrations.
-2. Verify the DocType loads and the existing `get_my_appointments` and `request_appointment` methods work with synthetic Investor A/B accounts.
-3. Verify cross-investor isolation through Desk, API, reports and exports.
-4. Implement and test staff-only confirmation/rescheduling/cancellation with conflict detection and explicit timezone handling.
-5. Record the test evidence before enabling the appointment feature in the V4 adapter.
+The current DocType has no assigned officer, room, site, or other calendar-resource field. The overlap check therefore treats the appointment calendar as one shared schedule. It is not yet resource-aware. Also, the check is a pre-save database query; without a dedicated scheduling resource and transactional locking/constraint strategy, simultaneous requests can still race. Do not treat it as a production-grade concurrency guarantee.
+
+## Acceptance gates still open
+
+- Run the app on a real Frappe site and execute integration tests for role/record-level permissions, API calls, Desk, reports, and exports.
+- Add resource assignment (officer/site/room) and resource-scoped availability rules before enabling parallel appointments.
+- Implement transactional concurrency protection for booking conflicts.
+- Define the business timezone and normalize/display all appointment times consistently.
+- Add audit events for staff status changes and validate external meeting hosts against an approved policy.
+- Wire the investor and staff UI to these APIs, then perform authenticated end-to-end browser testing.
+
+The repository CI source-contract tests do not replace live Frappe integration tests. This feature is not production-ready until the acceptance gates above pass.
