@@ -184,5 +184,7 @@ def manage_expert_session(session_name=None, payload=None):
     if "meeting_url" in data:
         doc.meeting_url = _url(data.get("meeting_url"))
     doc.save()
+    if "expert_user" in data:
+        frappe.db.set_value("Professional Service Request", doc.service_request, "assigned_to", doc.expert_user)
     return {"name": doc.name, "session_status": doc.session_status, "expert_user": doc.expert_user,
             "scheduled_start": doc.scheduled_start, "scheduled_end": doc.scheduled_end}
