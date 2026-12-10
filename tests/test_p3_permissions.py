@@ -25,20 +25,30 @@ def _load_permissions(monkeypatch, roles, own_profile=None):
     return module
 
 
-def test_service_provider_cannot_read_unverified_assigned_service_request(monkeypatch):
+def test_service_provider_can_read_only_assigned_service_requests(monkeypatch):
     permissions = _load_permissions(
         monkeypatch, {"EGID Service Provider"}, own_profile=None
     )
-    request = SimpleNamespace(
+    assigned_request = SimpleNamespace(
         doctype="Professional Service Request",
         investor="INVESTOR-A",
         assigned_to="test-user",
     )
+    unassigned_request = SimpleNamespace(
+        doctype="Professional Service Request",
+        investor="INVESTOR-B",
+        assigned_to="another-user",
+    )
 
     assert permissions.has_permission(
-        request, user="test-user", permission_type="read"
+        assigned_request, user="test-user", permission_type="read"
+    ) is True
+    assert permissions.has_permission(
+        unassigned_request, user="test-user", permission_type="read"
     ) is False
-    assert permissions.professional_service_request_query(user="test-user") == "1=0"
+    assert permissions.professional_service_request_query(user="test-user") == (
+        "(assigned_to = 'test-user')"
+    )
 
 
 def test_investor_can_read_only_own_service_requests(monkeypatch):
@@ -63,9 +73,8 @@ def test_investor_can_read_only_own_service_requests(monkeypatch):
         other_request, user="test-user", permission_type="read"
     ) is False
     query = permissions.professional_service_request_query(user="test-user")
-    assert query == "investor = 'INVESTOR-A'"
+    assert query == "(investor = 'INVESTOR-A')"
     assert "assigned_to" not in query
-
 
 
 def test_unmapped_user_with_unknown_role_fails_closed(monkeypatch):
