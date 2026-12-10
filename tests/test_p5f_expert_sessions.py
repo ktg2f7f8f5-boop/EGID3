@@ -1,0 +1,41 @@
+"""Source-contract tests for client/expert session scheduling."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_expert_session_doctype_has_client_expert_and_schedule_fields():
+    schema = (ROOT / "egid/professional_services/doctype/expert_session/expert_session.json").read_text()
+    for field in ("investor", "service_request", "expert_user", "preferred_start", "preferred_end",
+                  "scheduled_start", "scheduled_end", "session_status", "session_mode", "meeting_url"):
+        assert f'"fieldname": "{field}"' in schema
+
+
+def test_investor_session_request_is_bound_to_owned_service_request():
+    source = (ROOT / "egid/api/expert_sessions.py").read_text()
+    assert 'def request_expert_session(' in source
+    assert 'frappe.db.get_value("Professional Service Request", service_request, "investor")' in source
+    assert 'owner != investor' in source
+
+
+def test_provider_can_only_manage_assigned_sessions():
+    source = (ROOT / "egid/api/expert_sessions.py").read_text()
+    assert 'doc.expert_user == user' in source
+    assert 'Only EGID staff or the assigned expert may manage this session.' in source
+    assert 'Only EGID staff may assign an expert.' in source
+
+
+def test_expert_conflicts_are_scoped_to_same_expert():
+    source = (ROOT / "egid/api/expert_sessions.py").read_text()
+    assert 'WHERE expert_user = %(expert)s' in source
+    assert "scheduled_start < %(end)s AND scheduled_end > %(start)s" in source
+    assert "This expert already has a confirmed session during that time." in source
+
+
+def test_expert_session_record_permissions_are_registered():
+    hooks = (ROOT / "egid/hooks.py").read_text()
+    permissions = (ROOT / "egid/permissions.py").read_text()
+    assert '"Expert Session": "egid.permissions.expert_session_query"' in hooks
+    assert '"Expert Session": "egid.permissions.has_permission"' in hooks
+    assert 'doc.expert_user == user' in permissions
+    assert 'def expert_session_query(user=None)' in permissions
