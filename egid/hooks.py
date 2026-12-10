@@ -16,6 +16,7 @@ permission_query_conditions = {
     "Professional Service Request": "egid.permissions.professional_service_request_query",
     "Investor Appointment": "egid.permissions.investor_appointment_query",
     "Expert Session": "egid.permissions.expert_session_query",
+    "Expert Availability": "egid.permissions.expert_availability_query",
     "EGID Audit Event": "egid.permissions.egid_audit_event_query",
     "EGID Finance Handoff": "egid.permissions.egid_finance_handoff_query",
 }
@@ -28,6 +29,7 @@ has_permission = {
     "Professional Service Request": "egid.permissions.has_permission",
     "Investor Appointment": "egid.permissions.has_permission",
     "Expert Session": "egid.permissions.has_permission",
+    "Expert Availability": "egid.permissions.has_permission",
     "EGID Audit Event": "egid.permissions.has_permission",
     "EGID Finance Handoff": "egid.permissions.has_permission",
 }
