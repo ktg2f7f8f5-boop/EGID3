@@ -118,7 +118,8 @@
           event.preventDefault();
           save.disabled = true;
           feedback.textContent = "جارٍ حفظ التحديث…";
-          const patch = {};\n          if (value(controls, "session_status")) patch.session_status = value(controls, "session_status");
+          const patch = {};
+          if (value(controls, "session_status")) patch.session_status = value(controls, "session_status");
           const start = value(controls, "scheduled_start"), end = value(controls, "scheduled_end");
           if (start || end) { patch.scheduled_start = toServerDate(start); patch.scheduled_end = toServerDate(end); }
           if (value(controls, "expert_user")) patch.expert_user = value(controls, "expert_user");
