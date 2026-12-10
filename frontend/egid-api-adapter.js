@@ -1,14 +1,14 @@
 /* EGID v4 integration adapter.
- * Define window.EGID_CONFIG before loading:
- * { apiBaseUrl: "https://your-frappe-site", features: { backend: true } }
- * No host or credentials are hard-coded or persisted here.
+ * Deployment sets window.EGID_CONFIG before loading this file.
+ * No host, API key or credential is hard-coded or persisted.
  */
 (function (root) {
   "use strict";
+  const defaults = { backend: false, investorPortal: false, brokerage: false, services: false, ownerAssets: false };
   const config = root.EGID_CONFIG || {};
-  const features = Object.assign({ backend: false, investorPortal: false, brokerage: false, services: false }, config.features || {});
+  let features = Object.assign({}, defaults, config.features || {});
+  let baseUrl = String(config.apiBaseUrl || "").trim().replace(/\/$/, "");
   const state = { mode: "demo", online: false, checkedAt: null, error: null };
-  const baseUrl = String(config.apiBaseUrl || "").trim().replace(/\/$/, "");
 
   function emit() {
     try { root.dispatchEvent(new CustomEvent("egid:connection-change", { detail: Object.assign({}, state) })); } catch (_) {}
@@ -17,7 +17,7 @@
     Object.assign(state, patch, { checkedAt: new Date().toISOString() });
     emit();
   }
-  async function request(method, payload) {
+  async function request(method, payload, query) {
     if (!features.backend || !baseUrl) {
       setState({ mode: "demo", online: false, error: null });
       return { source: "demo", data: null };
@@ -25,8 +25,9 @@
     const headers = { "Accept": "application/json" };
     if (payload !== undefined) headers["Content-Type"] = "application/json";
     if (root.csrf_token) headers["X-Frappe-CSRF-Token"] = root.csrf_token;
+    const suffix = query ? "?" + new URLSearchParams(query).toString() : "";
     try {
-      const response = await fetch(baseUrl + "/api/method/" + method, {
+      const response = await fetch(baseUrl + "/api/method/" + method + suffix, {
         method: payload === undefined ? "GET" : "POST",
         credentials: "include",
         headers,
@@ -42,12 +43,26 @@
     }
   }
   const api = {
-    config: { features: Object.assign({}, features), configured: !!baseUrl },
+    configure: function (next) {
+      next = next || {};
+      if (Object.prototype.hasOwnProperty.call(next, "apiBaseUrl")) baseUrl = String(next.apiBaseUrl || "").trim().replace(/\/$/, "");
+      if (next.features) features = Object.assign({}, features, next.features);
+      setState({ mode: features.backend && baseUrl ? "not-checked" : "demo", online: false, error: null });
+      return api.status();
+    },
+    config: function () { return { features: Object.assign({}, features), configured: !!baseUrl }; },
     status: function () { return Object.assign({}, state); },
     checkHealth: function () { return request("egid.api.health.ping"); },
     listPublishedAssets: function (start, pageLength) {
-      const query = new URLSearchParams({ start: String(start || 0), page_length: String(pageLength || 20) });
-      return request("egid.api.assets.list_published_assets?" + query.toString());
+      return request("egid.api.assets.list_published_assets", undefined, { start: String(start || 0), page_length: String(pageLength || 20) });
+    },
+    listMyAssets: function (start, pageLength) {
+      if (!features.ownerAssets) return Promise.resolve({ source: "demo", data: null });
+      return request("egid.api.assets.list_my_assets", undefined, { start: String(start || 0), page_length: String(pageLength || 20) });
+    },
+    createMyAsset: function (payload) {
+      if (!features.ownerAssets) return Promise.resolve({ source: "demo", data: null });
+      return request("egid.api.assets.create_my_asset", { payload: payload || {} });
     },
     getMyPortal: function () {
       if (!features.investorPortal) return Promise.resolve({ source: "demo", data: null });
