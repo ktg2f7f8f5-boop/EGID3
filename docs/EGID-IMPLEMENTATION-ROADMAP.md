@@ -140,7 +140,7 @@
 - [ ] تجهيز Debian 13+ أو Ubuntu 24.04+ ومتطلبات Python/Node/MariaDB/Redis/Yarn حسب baseline.
 - [ ] إنشاء Bench v16 وموقع disposable، تثبيت Frappe ثم ERPNext ثم EGID، وتشغيل migrate.
 - [ ] التحقق من `list-apps` ونسخ الإصدارات وhealth ping وسجل الأخطاء.
-- [ ] تصحيح runbook عند الحاجة: يحتوي الدليل الحالي على مرجع فرع `codex/egid-frappe-erpnext-p1` بينما الفرع المرجعي الحالي هو `codex/egid3-phase3-foundation`؛ لا تنفذ الأمر قبل توحيد مرجع المصدر المقصود.
+- [x] تصحيح runbook: تم توحيد أمر جلب EGID على الفرع `codex/egid3-phase3-foundation`، واستبدال placeholder اسم الموقع بقيمة اختبار صريحة `egid-test.local`، وتأكيد اسم الحزمة `egid` من ملفات تعريف المشروع. Commit التصحيح: `7667058d972feb24e82e832391d495702b39cd30`.
 - [ ] تسجيل نتيجة التثبيت وأي تعارضات في `docs/P2-INSTALLATION-EVIDENCE.md` (ملف جديد).
 
 **مخرجات المرحلة:** موقع اختبار قابل لإعادة الإنشاء، سجل نسخ، تقرير تثبيت، smoke test ناجح.
