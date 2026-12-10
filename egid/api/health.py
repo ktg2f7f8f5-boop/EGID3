@@ -1,6 +1,7 @@
 import frappe
 
-@frappe.whitelist()
+
+@frappe.whitelist(allow_guest=True)
 def ping():
-    """Authenticated health check; exposes no infrastructure details."""
+    """Minimal public liveness probe; exposes no infrastructure details."""
     return {"ok": True, "app": "egid", "version": frappe.get_attr("egid.__version__")}
