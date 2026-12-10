@@ -31,21 +31,21 @@ def _record_allowed(doc, user, ptype):
     if doc.doctype == "Industrial Asset":
         if ptype == "read":
             return doc.owner_investor == own or _staff(user) or ("EGID Broker" in roles and doc.listing_status == "Published")
-        return doc.owner_investor == own or _staff(user)
+        return _staff(user)
     if doc.doctype == "Brokerage Request":
         if ptype == "read":
             return doc.investor == own or ("EGID Broker" in roles and doc.assigned_broker == user) or _staff(user)
-        return ("EGID Broker" in roles and doc.assigned_broker == user) or _staff(user)
+        return _staff(user)
     if doc.doctype == "Investor Journey":
         if ptype == "read":
             return doc.investor == own or doc.assigned_to == user or _staff(user)
-        return doc.assigned_to == user or _staff(user)
+        return _staff(user)
     if doc.doctype == "Professional Service Request":
         investor = getattr(doc, "investor", None)
         assigned = getattr(doc, "assigned_to", None) == user
         if ptype == "read":
             return bool(own and investor == own) or assigned or _staff(user)
-        return assigned or _staff(user)
+        return _staff(user)
     return False
 
 def has_permission(doc, user=None, permission_type=None):
