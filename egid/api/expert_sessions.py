@@ -79,6 +79,96 @@ def _check_expert_conflict(expert, start, end, exclude=None):
         frappe.throw("This expert already has a confirmed session during that time.")
 
 
+def _notify_session(doc, event):
+    """Create in-app notifications and queue email without failing the booking action."""
+    recipients = set()
+    investor_user = frappe.db.get_value("Investor Profile", doc.investor, "user")
+    if investor_user:
+        recipients.add(investor_user)
+    if doc.expert_user:
+        recipients.add(doc.expert_user)
+    subject = f"EGID expert session {doc.name}: {event}"
+    message = f"Session {doc.name} for service request {doc.service_request} has been updated: {event}."
+    for recipient in recipients:
+        try:
+            frappe.get_doc({
+                "doctype": "Notification Log",
+                "subject": subject,
+                "email_content": message,
+                "for_user": recipient,
+                "type": "Alert",
+                "document_type": "Expert Session",
+                "document_name": doc.name
+            }).insert(ignore_permissions=True)
+            email = frappe.db.get_value("User", recipient, "email")
+            if email:
+                frappe.sendmail(recipients=[email], subject=subject, message=message, delayed=True)
+        except Exception:
+            frappe.log_error(frappe.get_traceback(), "EGID expert session notification failed")
+
+
+def _availability_actor(expert_user=None):
+    user, roles = _roles()
+    is_staff = bool(roles & STAFF_ROLES)
+    if PROVIDER_ROLE not in roles and not is_staff:
+        frappe.throw("Only experts or EGID staff may manage availability.", frappe.PermissionError)
+    target = (expert_user or user) if is_staff else user
+    if PROVIDER_ROLE not in set(frappe.get_roles(target)):
+        frappe.throw("The selected account is not an EGID Service Provider.", frappe.PermissionError)
+    if not is_staff and target != user:
+        frappe.throw("Experts may manage only their own availability.", frappe.PermissionError)
+    return user, target, is_staff
+
+
+@frappe.whitelist()
+def get_my_expert_availability(expert_user=None):
+    user, target, is_staff = _availability_actor(expert_user)
+    return frappe.get_all(
+        "Expert Availability",
+        filters={"expert_user": target},
+        fields=["name", "expert_user", "weekday", "start_time", "end_time",
+                "valid_from", "valid_until", "session_mode", "enabled", "availability_notes"],
+        order_by="weekday asc, start_time asc",
+        limit_page_length=100
+    )
+
+
+@frappe.whitelist()
+def save_expert_availability(payload=None):
+    user, roles = _roles()
+    data = _data(payload)
+    allowed = {"name", "expert_user", "weekday", "start_time", "end_time",
+               "valid_from", "valid_until", "session_mode", "enabled", "availability_notes"}
+    if set(data) - allowed:
+        frappe.throw("Unsupported availability field.")
+    _, target, is_staff = _availability_actor(data.get("expert_user"))
+    values = {key: value for key, value in data.items() if key in allowed - {"name", "expert_user"}}
+    if data.get("name"):
+        doc = frappe.get_doc("Expert Availability", data["name"])
+        if doc.expert_user != target:
+            frappe.throw("Availability record does not belong to this expert.", frappe.PermissionError)
+        doc.update(values)
+    else:
+        doc = frappe.get_doc({"doctype": "Expert Availability", "expert_user": target, **values})
+        doc.insert(ignore_permissions=True)
+    doc.save() if data.get("name") else None
+    return {"name": doc.name, "expert_user": doc.expert_user, "weekday": doc.weekday,
+            "start_time": doc.start_time, "end_time": doc.end_time, "enabled": doc.enabled}
+
+
+@frappe.whitelist()
+def delete_expert_availability(name=None):
+    user, roles = _roles()
+    doc = frappe.get_doc("Expert Availability", (name or "").strip())
+    _, target, is_staff = _availability_actor(doc.expert_user)
+    if doc.expert_user != target:
+        frappe.throw("Availability record does not belong to this expert.", frappe.PermissionError)
+    if not is_staff and doc.expert_user != user:
+        frappe.throw("Experts may delete only their own availability.", frappe.PermissionError)
+    doc.delete(ignore_permissions=True)
+    return {"deleted": True, "name": name}
+
+
 @frappe.whitelist()
 def request_expert_session(payload=None):
     investor = _investor()
@@ -109,6 +199,7 @@ def request_expert_session(payload=None):
         "session_status": "Requested", "requested_at": now_datetime()
     })
     doc.insert(ignore_permissions=True)
+    _notify_session(doc, "new session requested")
     return {"name": doc.name, "session_status": doc.session_status}
 
 
@@ -186,5 +277,7 @@ def manage_expert_session(session_name=None, payload=None):
     doc.save()
     if "expert_user" in data:
         frappe.db.set_value("Professional Service Request", doc.service_request, "assigned_to", doc.expert_user)
+    changed = ", ".join(sorted(data.keys()))
+    _notify_session(doc, "updated: " + changed)
     return {"name": doc.name, "session_status": doc.session_status, "expert_user": doc.expert_user,
             "scheduled_start": doc.scheduled_start, "scheduled_end": doc.scheduled_end}
