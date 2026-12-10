@@ -147,7 +147,10 @@ def update_appointment(appointment_name=None, payload=None):
     doc = frappe.get_doc("Investor Appointment", appointment_name)
     doc.check_permission("write")
     current = doc.appointment_status
-    next_status = (data.get("appointment_status") or current).strip()
+    requested_status = data.get("appointment_status")
+    if requested_status is not None and not isinstance(requested_status, str):
+        frappe.throw("Appointment status must be text.")
+    next_status = (requested_status or current).strip()
     if next_status != current and next_status not in TRANSITIONS.get(current, set()):
         frappe.throw(f"Invalid appointment status transition: {current} -> {next_status}.")
 
