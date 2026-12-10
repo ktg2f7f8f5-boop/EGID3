@@ -1,0 +1,143 @@
+{
+  "doctype": "DocType",
+  "name": "Investor Appointment",
+  "module": "Investor Management",
+  "custom": 0,
+  "istable": 0,
+  "is_submittable": 0,
+  "autoname": "format:APT-{#####}",
+  "engine": "InnoDB",
+  "track_changes": 1,
+  "allow_rename": 0,
+  "field_order": [
+    "investor",
+    "journey",
+    "appointment_type",
+    "preferred_start",
+    "preferred_end",
+    "appointment_status",
+    "confirmed_start",
+    "confirmed_end",
+    "location",
+    "meeting_url",
+    "requested_at",
+    "investor_notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "investor",
+      "label": "Investor",
+      "fieldtype": "Link",
+      "options": "Investor Profile",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "journey",
+      "label": "Investor Journey",
+      "fieldtype": "Link",
+      "options": "Investor Journey",
+      "reqd": 0
+    },
+    {
+      "fieldname": "appointment_type",
+      "label": "Appointment Type",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Site Visit\nProject Consultation\nTechnical Consultation\nLicensing Consultation\nOther"
+    },
+    {
+      "fieldname": "preferred_start",
+      "label": "Preferred Start",
+      "fieldtype": "Datetime",
+      "reqd": 0
+    },
+    {
+      "fieldname": "preferred_end",
+      "label": "Preferred End",
+      "fieldtype": "Datetime",
+      "reqd": 0
+    },
+    {
+      "fieldname": "appointment_status",
+      "label": "Appointment Status",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "default": "Requested",
+      "in_list_view": 1,
+      "options": "Requested\nConfirmed\nRescheduled\nCancelled\nCompleted"
+    },
+    {
+      "fieldname": "confirmed_start",
+      "label": "Confirmed Start",
+      "fieldtype": "Datetime",
+      "reqd": 0
+    },
+    {
+      "fieldname": "confirmed_end",
+      "label": "Confirmed End",
+      "fieldtype": "Datetime",
+      "reqd": 0
+    },
+    {
+      "fieldname": "location",
+      "label": "Location",
+      "fieldtype": "Data",
+      "reqd": 0
+    },
+    {
+      "fieldname": "meeting_url",
+      "label": "Meeting URL",
+      "fieldtype": "Data",
+      "reqd": 0
+    },
+    {
+      "fieldname": "requested_at",
+      "label": "Requested At",
+      "fieldtype": "Datetime",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "investor_notes",
+      "label": "Investor Notes",
+      "fieldtype": "Small Text",
+      "reqd": 0
+    }
+  ],
+  "permissions": [
+    {
+      "role": "EGID Investor",
+      "read": 1
+    },
+    {
+      "role": "EGID Case Officer",
+      "read": 1,
+      "write": 1
+    },
+    {
+      "role": "EGID Reviewer",
+      "read": 1,
+      "write": 1
+    },
+    {
+      "role": "EGID Manager",
+      "read": 1,
+      "write": 1
+    },
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1,
+      "share": 1
+    }
+  ],
+  "sort_field": "requested_at",
+  "sort_order": "DESC"
+}
