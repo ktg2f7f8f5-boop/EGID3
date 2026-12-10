@@ -55,7 +55,10 @@
     listMyExpertSessions: function () { return features.services ? request("egid.api.expert_sessions.get_my_expert_sessions") : Promise.resolve({ source: "demo", data: null }); },
     manageExpertSession: function (sessionName, payload) {
       return features.services ? request("egid.api.expert_sessions.manage_expert_session", { session_name: sessionName, payload: payload || {} }) : Promise.resolve({ source: "demo", data: null });
-    }
+    },
+    listMyExpertAvailability: function (expertUser) { return features.services ? request("egid.api.expert_sessions.get_my_expert_availability", undefined, expertUser ? { expert_user: expertUser } : undefined) : Promise.resolve({ source: "demo", data: null }); },
+    saveExpertAvailability: function (payload) { return features.services ? request("egid.api.expert_sessions.save_expert_availability", { payload: payload || {} }) : Promise.resolve({ source: "demo", data: null }); },
+    deleteExpertAvailability: function (name) { return features.services ? request("egid.api.expert_sessions.delete_expert_availability", { name: name }) : Promise.resolve({ source: "demo", data: null }); }
   };
   root.EGIDApi = Object.freeze(api);
   setState({ mode: features.backend && baseUrl ? "not-checked" : "demo", online: false, error: null });
