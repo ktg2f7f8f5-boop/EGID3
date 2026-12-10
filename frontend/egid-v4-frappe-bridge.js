@@ -16,8 +16,8 @@
 
   function ensureStatus() {
     let node = document.getElementById("egid-backend-status");
-    if (node) return node;
-    node = document.createElement("div");
+    if (node?.isConnected) return node;
+    if (!node) node = document.createElement("div");
     node.id = "egid-backend-status";
     node.setAttribute("role", "status");
     node.setAttribute("aria-live", "polite");
