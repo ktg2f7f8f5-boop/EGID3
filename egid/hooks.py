@@ -14,6 +14,9 @@ permission_query_conditions = {
     "Brokerage Request": "egid.permissions.brokerage_request_query",
     "Investor Journey": "egid.permissions.investor_journey_query",
     "Professional Service Request": "egid.permissions.professional_service_request_query",
+    "Investor Appointment": "egid.permissions.investor_appointment_query",
+    "EGID Audit Event": "egid.permissions.egid_audit_event_query",
+    "EGID Finance Handoff": "egid.permissions.egid_finance_handoff_query",
 }
 
 has_permission = {
@@ -22,4 +25,7 @@ has_permission = {
     "Brokerage Request": "egid.permissions.has_permission",
     "Investor Journey": "egid.permissions.has_permission",
     "Professional Service Request": "egid.permissions.has_permission",
+    "Investor Appointment": "egid.permissions.has_permission",
+    "EGID Audit Event": "egid.permissions.has_permission",
+    "EGID Finance Handoff": "egid.permissions.has_permission",
 }

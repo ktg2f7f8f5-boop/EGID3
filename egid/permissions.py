@@ -2,13 +2,16 @@ import frappe
 
 STAFF_WIDE_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager"}
 BUSINESS_ROLES = {"EGID Investor", "EGID Broker", "EGID Case Officer", "EGID Service Provider", "EGID Reviewer", "EGID Manager"}
-PROTECTED = {"Investor Profile", "Industrial Asset", "Brokerage Request", "Investor Journey", "Professional Service Request"}
+PROTECTED = {"Investor Profile", "Industrial Asset", "Brokerage Request", "Investor Journey", "Professional Service Request", "Investor Appointment", "EGID Audit Event", "EGID Finance Handoff"}
+
 
 def _user(user=None):
     return user or frappe.session.user
 
+
 def _roles(user=None):
     return set(frappe.get_roles(_user(user)))
+
 
 def _own_profile(user=None):
     user = _user(user)
@@ -16,8 +19,10 @@ def _own_profile(user=None):
         return None
     return frappe.db.get_value("Investor Profile", {"user": user}, "name")
 
+
 def _staff(user=None):
     return bool(_roles(user) & STAFF_WIDE_ROLES)
+
 
 def _record_allowed(doc, user, ptype):
     roles = _roles(user)
@@ -46,12 +51,22 @@ def _record_allowed(doc, user, ptype):
         if ptype == "read":
             return bool(own and investor == own) or assigned or _staff(user)
         return _staff(user)
+    if doc.doctype == "Investor Appointment":
+        if ptype == "read":
+            return doc.investor == own or _staff(user)
+        return _staff(user)
+    if doc.doctype == "EGID Audit Event":
+        return ptype == "read" and "EGID Manager" in roles
+    if doc.doctype == "EGID Finance Handoff":
+        return "EGID Manager" in roles
     return False
+
 
 def has_permission(doc, user=None, permission_type=None):
     if not doc or doc.doctype not in PROTECTED:
         return None
     return _record_allowed(doc, _user(user), permission_type or "read")
+
 
 def _query(doctype, user=None):
     user = _user(user)
@@ -83,13 +98,17 @@ def _query(doctype, user=None):
         if own:
             parts.append("investor = " + esc(own))
         return "(" + " OR ".join(parts) + ")"
+    if doctype == "Investor Appointment":
+        return "investor = " + esc(own) if own else "1=0"
     return "1=0"
+
 
 def investor_profile_query(user=None): return _query("Investor Profile", user)
 def industrial_asset_query(user=None): return _query("Industrial Asset", user)
 def brokerage_request_query(user=None): return _query("Brokerage Request", user)
 def investor_journey_query(user=None): return _query("Investor Journey", user)
 def professional_service_request_query(user=None): return _query("Professional Service Request", user)
+def investor_appointment_query(user=None): return _query("Investor Appointment", user)
 
 
 def egid_audit_event_query(user=None):
