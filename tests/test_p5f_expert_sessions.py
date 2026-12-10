@@ -46,3 +46,10 @@ def test_expert_assignment_propagates_to_service_request_for_scoped_access():
     assert 'frappe.db.set_value("Professional Service Request", doc.service_request, "assigned_to", doc.expert_user)' in source
     assert 'doc.assigned_to == user' in permissions
     assert 'assigned_to = " + esc(user)' in permissions
+
+def test_frontend_adapter_exposes_expert_session_api_methods():
+    source = (ROOT / "frontend/egid-api-adapter.js").read_text()
+    assert "requestExpertSession" in source
+    assert "listMyExpertSessions" in source
+    assert "manageExpertSession" in source
+    assert "egid.api.expert_sessions.request_expert_session" in source
