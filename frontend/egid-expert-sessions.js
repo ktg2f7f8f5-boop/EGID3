@@ -63,7 +63,27 @@
     form.append(submit);
     const feedback = el("div", { role: "status", "aria-live": "polite", style: "font-size:12px;margin:10px 0;color:var(--text-muted)" });
     const list = el("div", { style: "display:grid;gap:10px;margin-top:12px" });
-    panel.append(heading, note, form, feedback, list);
+    const availabilityPanel = el("section", { style: "margin-top:18px;padding:12px;border:1px solid var(--border,#667085);border-radius:12px" });
+    availabilityPanel.append(el("h3", { text: "ساعات توافر الخبراء الأسبوعية", style: "font-size:16px;margin:0 0 6px" }));
+    availabilityPanel.append(el("p", { text: "يستطيع الخبير تسجيل الفترات المتاحة له، ويمكن للموظف المختص إدارة توافر الخبراء.", style: "font-size:12px;color:var(--text-muted)" }));
+    const availabilityForm = el("form", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px" });
+    availabilityForm.append(input("حساب الخبير (للموظف)", "text", "expert_user", false));
+    availabilityForm.append(select("اليوم", "weekday", ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]));
+    availabilityForm.append(input("من الساعة", "time", "start_time", true));
+    availabilityForm.append(input("إلى الساعة", "time", "end_time", true));
+    availabilityForm.append(input("ساري من (اختياري)", "date", "valid_from", false));
+    availabilityForm.append(input("ساري حتى (اختياري)", "date", "valid_until", false));
+    availabilityForm.append(select("طريقة الجلسة", "session_mode", ["Any", ...MODES]));
+    const enabledWrap = el("label", { className: "egid-session-field" });
+    enabledWrap.append(el("span", {}, "تفعيل الفترة"));
+    enabledWrap.append(el("input", { type: "checkbox", name: "enabled", checked: "checked" }));
+    availabilityForm.append(enabledWrap);
+    const availabilitySave = el("button", { type: "submit", className: "btn-sm primary", text: "إضافة فترة التوافر" });
+    availabilityForm.append(availabilitySave);
+    const availabilityFeedback = el("div", { role: "status", "aria-live": "polite", style: "font-size:12px;margin:8px 0;color:var(--text-muted)" });
+    const availabilityList = el("div", { style: "display:grid;gap:6px" });
+    availabilityPanel.append(availabilityForm, availabilityFeedback, availabilityList);
+    panel.append(heading, note, form, feedback, list, availabilityPanel);
     if (anchor === document.body) anchor.append(panel); else anchor.after(panel);
 
     function statusText(row) {
@@ -119,6 +139,50 @@
         list.append(card);
       });
     }
+    async function loadAvailability() {
+      availabilityList.replaceChildren();
+      const expert = value(availabilityForm, "expert_user");
+      const result = await root.EGIDApi.listMyExpertAvailability(expert);
+      if (result.source !== "backend" || !Array.isArray(result.data)) {
+        availabilityFeedback.textContent = result.error ? "إدارة التوافر متاحة للخبراء والموظفين المخولين فقط." : "سجّل الدخول بحساب خبير أو موظف مخول لإدارة التوافر.";
+        return;
+      }
+      availabilityFeedback.textContent = result.data.length ? "فترات التوافر المسجلة: " + result.data.length : "لم تسجل فترات توافر لهذا الخبير بعد.";
+      result.data.forEach((slot) => {
+        const row = el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--border,#667085);border-radius:8px" });
+        row.append(el("span", { text: [slot.weekday, String(slot.start_time).slice(0,5) + "–" + String(slot.end_time).slice(0,5), slot.session_mode || "Any", Number(slot.enabled) ? "مفعلة" : "موقوفة", slot.valid_from || "", slot.valid_until || ""].filter(Boolean).join(" · ") }));
+        const remove = el("button", { type: "button", className: "btn-sm", text: "حذف" });
+        remove.addEventListener("click", async () => {
+          remove.disabled = true;
+          const deleted = await root.EGIDApi.deleteExpertAvailability(slot.name);
+          availabilityFeedback.textContent = deleted.source === "backend" ? "تم حذف فترة التوافر." : "تعذر حذف الفترة؛ تحقق من الصلاحيات.";
+          await loadAvailability();
+        });
+        row.append(remove);
+        availabilityList.append(row);
+      });
+    }
+    availabilityForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      availabilitySave.disabled = true;
+      availabilityFeedback.textContent = "جارٍ حفظ فترة التوافر…";
+      const payload = {
+        weekday: value(availabilityForm, "weekday"),
+        start_time: value(availabilityForm, "start_time"),
+        end_time: value(availabilityForm, "end_time"),
+        session_mode: value(availabilityForm, "session_mode"),
+        enabled: availabilityForm.elements.namedItem("enabled").checked ? 1 : 0
+      };
+      ["expert_user","valid_from","valid_until"].forEach((key) => { if (value(availabilityForm,key)) payload[key] = value(availabilityForm,key); });
+      const saved = await root.EGIDApi.saveExpertAvailability(payload);
+      availabilitySave.disabled = false;
+      availabilityFeedback.textContent = saved.source === "backend" && saved.data ? "تم حفظ فترة التوافر." : "تعذر الحفظ. تأكد من صلاحيات الحساب وصحة الفترة.";
+      if (saved.source === "backend") {
+        availabilityForm.reset();
+        await loadAvailability();
+      }
+    });
+    availabilityForm.elements.namedItem("expert_user").addEventListener("change", loadAvailability);
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       submit.disabled = true;
@@ -139,9 +203,10 @@
         await load();
       } else feedback.textContent = "تعذر إرسال الطلب. تأكد من تسجيل الدخول وربط رقم طلب خدمة يخص حسابك." + (result.error ? " " + result.error : "");
     });
-    refresh.addEventListener("click", load);
+    refresh.addEventListener("click", async () => { await load(); await loadAvailability(); });
     root.addEventListener("egid:connection-change", () => { if (root.EGIDApi.status().online) load(); });
     load();
+    loadAvailability();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
