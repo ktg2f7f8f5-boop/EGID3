@@ -1,0 +1,92 @@
+import frappe
+
+STAFF_WIDE_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager"}
+BUSINESS_ROLES = {"EGID Investor", "EGID Broker", "EGID Case Officer", "EGID Service Provider", "EGID Reviewer", "EGID Manager"}
+PROTECTED = {"Investor Profile", "Industrial Asset", "Brokerage Request", "Investor Journey", "Professional Service Request"}
+
+def _user(user=None):
+    return user or frappe.session.user
+
+def _roles(user=None):
+    return set(frappe.get_roles(_user(user)))
+
+def _own_profile(user=None):
+    user = _user(user)
+    if not user or user == "Guest":
+        return None
+    return frappe.db.get_value("Investor Profile", {"user": user}, "name")
+
+def _staff(user=None):
+    return bool(_roles(user) & STAFF_WIDE_ROLES)
+
+def _record_allowed(doc, user, ptype):
+    roles = _roles(user)
+    if "System Manager" in roles:
+        return None
+    if not roles.intersection(BUSINESS_ROLES):
+        return False
+    own = _own_profile(user)
+    if doc.doctype == "Investor Profile":
+        return (doc.name == own or _staff(user)) if ptype == "read" else _staff(user)
+    if doc.doctype == "Industrial Asset":
+        if ptype == "read":
+            return doc.owner_investor == own or _staff(user) or ("EGID Broker" in roles and doc.listing_status == "Published")
+        return doc.owner_investor == own or _staff(user)
+    if doc.doctype == "Brokerage Request":
+        if ptype == "read":
+            return doc.investor == own or ("EGID Broker" in roles and doc.assigned_broker == user) or _staff(user)
+        return ("EGID Broker" in roles and doc.assigned_broker == user) or _staff(user)
+    if doc.doctype == "Investor Journey":
+        if ptype == "read":
+            return doc.investor == own or doc.assigned_to == user or _staff(user)
+        return doc.assigned_to == user or _staff(user)
+    if doc.doctype == "Professional Service Request":
+        investor = getattr(doc, "investor", None)
+        assigned = getattr(doc, "assigned_to", None) == user
+        if ptype == "read":
+            return bool(own and investor == own) or assigned or _staff(user)
+        return assigned or _staff(user)
+    return False
+
+def has_permission(doc, user=None, permission_type=None):
+    if not doc or doc.doctype not in PROTECTED:
+        return None
+    return _record_allowed(doc, _user(user), permission_type or "read")
+
+def _query(doctype, user=None):
+    user = _user(user)
+    roles = _roles(user)
+    if "System Manager" in roles or _staff(user):
+        return None
+    if not roles.intersection(BUSINESS_ROLES):
+        return "1=0"
+    own = _own_profile(user)
+    esc = frappe.db.escape
+    if doctype == "Investor Profile":
+        return "name = " + esc(own) if own else "1=0"
+    if doctype == "Industrial Asset":
+        parts = (["owner_investor = " + esc(own)] if own else [])
+        if "EGID Broker" in roles:
+            parts.append("listing_status = 'Published'")
+        return "(" + " OR ".join(parts) + ")" if parts else "1=0"
+    if doctype == "Brokerage Request":
+        parts = (["investor = " + esc(own)] if own else [])
+        if "EGID Broker" in roles:
+            parts.append("assigned_broker = " + esc(user))
+        return "(" + " OR ".join(parts) + ")" if parts else "1=0"
+    if doctype == "Investor Journey":
+        parts = (["investor = " + esc(own)] if own else [])
+        parts.append("assigned_to = " + esc(user))
+        return "(" + " OR ".join(parts) + ")"
+    if doctype == "Professional Service Request":
+        parts = ["assigned_to = " + esc(user)]
+        if own:
+            parts.append("investor = " + esc(own))
+        return "(" + " OR ".join(parts) + ")"
+    return "1=0"
+
+def investor_profile_query(user=None): return _query("Investor Profile", user)
+def industrial_asset_query(user=None): return _query("Industrial Asset", user)
+def brokerage_request_query(user=None): return _query("Brokerage Request", user)
+def investor_journey_query(user=None): return _query("Investor Journey", user)
+def professional_service_request_query(user=None): return _query("Professional Service Request", user)

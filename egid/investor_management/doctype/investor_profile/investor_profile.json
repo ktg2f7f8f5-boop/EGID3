@@ -10,6 +10,7 @@
   "track_changes": 1,
   "allow_rename": 0,
   "field_order": [
+    "user",
     "investor_name",
     "investor_type",
     "primary_email",
@@ -19,6 +20,16 @@
     "profile_status"
   ],
   "fields": [
+    {
+      "fieldname": "user",
+      "label": "Portal User",
+      "fieldtype": "Link",
+      "options": "User",
+      "reqd": 0,
+      "unique": 1,
+      "no_copy": 1,
+      "description": "Unique authenticated portal user linked to this investor profile; assigned by EGID staff."
+    },
     {
       "fieldname": "investor_name",
       "label": "Investor Name",
