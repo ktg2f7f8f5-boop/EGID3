@@ -50,7 +50,12 @@
     },
     getMyPortal: function () { return features.investorPortal ? request("egid.api.portal.get_my_portal") : Promise.resolve({ source: "demo", data: null }); },
     createBrokerageRequest: function (payload) { return features.brokerage ? request("egid.api.portal.create_brokerage_request", { payload: payload || {} }) : Promise.resolve({ source: "demo", data: null }); },
-    createProfessionalServiceRequest: function (payload) { return features.services ? request("egid.api.portal.create_professional_service_request", { payload: payload || {} }) : Promise.resolve({ source: "demo", data: null }); }
+    createProfessionalServiceRequest: function (payload) { return features.services ? request("egid.api.portal.create_professional_service_request", { payload: payload || {} }) : Promise.resolve({ source: "demo", data: null }); },
+    requestExpertSession: function (payload) { return features.services ? request("egid.api.expert_sessions.request_expert_session", { payload: payload || {} }) : Promise.resolve({ source: "demo", data: null }); },
+    listMyExpertSessions: function () { return features.services ? request("egid.api.expert_sessions.get_my_expert_sessions") : Promise.resolve({ source: "demo", data: null }); },
+    manageExpertSession: function (sessionName, payload) {
+      return features.services ? request("egid.api.expert_sessions.manage_expert_session", { session_name: sessionName, payload: payload || {} }) : Promise.resolve({ source: "demo", data: null });
+    }
   };
   root.EGIDApi = Object.freeze(api);
   setState({ mode: features.backend && baseUrl ? "not-checked" : "demo", online: false, error: null });
