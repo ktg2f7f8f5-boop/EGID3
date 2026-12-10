@@ -1,0 +1,160 @@
+{
+  "doctype": "DocType",
+  "name": "Expert Session",
+  "module": "Professional Services",
+  "custom": 0,
+  "istable": 0,
+  "is_submittable": 0,
+  "autoname": "format:EXP-{#####}",
+  "engine": "InnoDB",
+  "track_changes": 1,
+  "allow_rename": 0,
+  "field_order": [
+    "investor",
+    "service_request",
+    "expert_user",
+    "session_type",
+    "preferred_start",
+    "preferred_end",
+    "scheduled_start",
+    "scheduled_end",
+    "session_status",
+    "session_mode",
+    "location",
+    "meeting_url",
+    "investor_notes",
+    "requested_at"
+  ],
+  "fields": [
+    {
+      "fieldname": "investor",
+      "label": "Investor",
+      "fieldtype": "Link",
+      "options": "Investor Profile",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "service_request",
+      "label": "Professional Service Request",
+      "fieldtype": "Link",
+      "options": "Professional Service Request",
+      "reqd": 1
+    },
+    {
+      "fieldname": "expert_user",
+      "label": "Assigned Expert",
+      "fieldtype": "Link",
+      "options": "User"
+    },
+    {
+      "fieldname": "session_type",
+      "label": "Session Type",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Consultation\nTechnical Review\nLegal Consultation\nFinancial Consultation\nEngineering Consultation\nLicensing Consultation\nOther"
+    },
+    {
+      "fieldname": "preferred_start",
+      "label": "Preferred Start",
+      "fieldtype": "Datetime"
+    },
+    {
+      "fieldname": "preferred_end",
+      "label": "Preferred End",
+      "fieldtype": "Datetime"
+    },
+    {
+      "fieldname": "scheduled_start",
+      "label": "Scheduled Start",
+      "fieldtype": "Datetime"
+    },
+    {
+      "fieldname": "scheduled_end",
+      "label": "Scheduled End",
+      "fieldtype": "Datetime"
+    },
+    {
+      "fieldname": "session_status",
+      "label": "Session Status",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "default": "Requested",
+      "options": "Requested\nProposed\nConfirmed\nRescheduled\nCancelled\nCompleted"
+    },
+    {
+      "fieldname": "session_mode",
+      "label": "Session Mode",
+      "fieldtype": "Select",
+      "options": "Online\nIn Person\nPhone"
+    },
+    {
+      "fieldname": "location",
+      "label": "Location",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "meeting_url",
+      "label": "Meeting URL",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "investor_notes",
+      "label": "Client Notes",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "requested_at",
+      "label": "Requested At",
+      "fieldtype": "Datetime",
+      "reqd": 1,
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "EGID Investor",
+      "read": 1
+    },
+    {
+      "role": "EGID Service Provider",
+      "read": 1,
+      "write": 1
+    },
+    {
+      "role": "EGID Case Officer",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "EGID Reviewer",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "EGID Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1
+    },
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1,
+      "share": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}
