@@ -81,3 +81,19 @@ def test_expert_availability_permissions_are_registered():
     assert '"Expert Availability": "egid.permissions.has_permission"' in hooks
     assert 'doc.expert_user == user' in permissions
     assert 'def expert_availability_query(user=None)' in permissions
+
+
+def test_expert_panel_renders_seven_day_calendar_and_availability_controls():
+    source = (ROOT / "frontend/egid-expert-sessions.js").read_text()
+    assert "تقويم الجلسات — الأيام السبعة القادمة" in source
+    assert "ساعات توافر الخبراء الأسبوعية" in source
+    assert "listMyExpertAvailability" in source
+    assert "saveExpertAvailability" in source
+    assert "deleteExpertAvailability" in source
+    assert 'egid:connection-change' not in source
+
+
+def test_frontend_adapter_keeps_server_reachable_after_permission_error():
+    source = (ROOT / "frontend/egid-api-adapter.js").read_text()
+    assert "let reachedServer = false;" in source
+    assert 'return { source: "backend", data: null, error: state.error };' in source
