@@ -23,6 +23,7 @@ Operational access remains subject to workflow approval, audit and field-level c
 - Direct document access uses has_permission.
 - Both derive identity from the session and the server-side Investor Profile.user mapping.
 - Unknown roles and unmapped users fail closed. System Manager delegates to Frappe administrator permissions.
+- Service-provider access to Professional Service Request remains denied, including records with `assigned_to`, until the assignment schema and provisioning workflow are explicitly verified.
 - Public APIs must return explicit allowlisted fields; internal notes and private attachments are never public fields.
 
 ## Asset approval lifecycle
