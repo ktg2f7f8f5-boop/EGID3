@@ -86,11 +86,11 @@
         card.append(el("p", { text: statusText(row), style: "font-size:12px;color:var(--text-muted);margin:6px 0" }));
         if (row.investor_notes) card.append(el("p", { text: "ملاحظات العميل: " + row.investor_notes, style: "font-size:12px" }));
         const controls = el("form", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px" });
-        controls.append(select("الإجراء / الحالة", "session_status", STATUSES));
+        controls.append(select("الإجراء / الحالة", "session_status", ["", ...STATUSES]));
         controls.append(input("موعد الجلسة من", "datetime-local", "scheduled_start", false));
         controls.append(input("موعد الجلسة إلى", "datetime-local", "scheduled_end", false));
         controls.append(input("حساب الخبير (للموظف المختص)", "text", "expert_user", false));
-        controls.append(select("طريقة الجلسة", "session_mode", MODES));
+        controls.append(select("طريقة الجلسة", "session_mode", ["", ...MODES]));
         controls.append(input("الموقع أو رابط الاجتماع", "text", "meeting_url", false));
         const save = el("button", { type: "submit", className: "btn-sm", text: "حفظ تحديث الجلسة" });
         controls.append(save);
@@ -98,7 +98,7 @@
           event.preventDefault();
           save.disabled = true;
           feedback.textContent = "جارٍ حفظ التحديث…";
-          const patch = { session_status: value(controls, "session_status") };
+          const patch = {};\n          if (value(controls, "session_status")) patch.session_status = value(controls, "session_status");
           const start = value(controls, "scheduled_start"), end = value(controls, "scheduled_end");
           if (start || end) { patch.scheduled_start = toServerDate(start); patch.scheduled_end = toServerDate(end); }
           if (value(controls, "expert_user")) patch.expert_user = value(controls, "expert_user");
