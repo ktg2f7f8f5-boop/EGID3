@@ -30,8 +30,8 @@ class IndustrialAsset(Document):
             new_status = self.listing_status
             if new_status not in ASSET_TRANSITIONS.get(old_status, set()):
                 frappe.throw("This industrial asset status transition is not allowed.")
-        if not changed and self.has_value_changed("owner_investor"):
-            frappe.throw("Asset ownership cannot be changed through an ordinary update.")
+        if self.has_value_changed("owner_investor"):
+            frappe.throw("Asset ownership is immutable after creation.")
 
 
 def transition_asset_status(asset_name, target_status, comment=None):
