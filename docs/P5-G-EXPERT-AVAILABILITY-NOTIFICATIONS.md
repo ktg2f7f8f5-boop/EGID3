@@ -4,7 +4,7 @@
 
 Experts and authorized EGID staff can maintain recurring weekly availability slots with weekday, start/end time, optional effective dates, and supported session mode. Providers can edit only their own slots; staff can manage slots for any EGID Service Provider. The client-facing session request remains linked to an existing Professional Service Request and does not permit client-side expert assignment.
 
-## Notifications
+## API contract\n\n- `egid.api.expert_sessions.get_my_expert_availability(expert_user=None)`\n- `egid.api.expert_sessions.save_expert_availability(payload)`\n- `egid.api.expert_sessions.delete_expert_availability(name)`\n\nThe EGID v4 expert panel includes a weekly availability form and list for authenticated experts and authorized staff. The frontend adapter exposes the same methods.\n\n## Notifications
 
 Session request, assignment, proposed/confirmed/rescheduled/cancelled/completed changes notify the linked investor and assigned expert through Frappe Notification Log. Email is queued when the recipient has an email address. Notification delivery failures are logged and do not roll back the scheduling action.
 
