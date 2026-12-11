@@ -42,6 +42,13 @@ window.EGID_CONFIG = {
 ```
 Listen for `egid:connection-change` to render a connection indicator. Do not mark the UI as connected until a successful API response. When the backend is absent or fails, keep the existing v4 local/demo experience and label it as local / not synchronized. Do not move passwords, API keys or session tokens into localStorage.
 
+## V4 professional-service request UI
+- Added a responsive request panel to the existing `page-services` screen.
+- The panel submits only `service_category` and `description`; investor identity and initial status remain server-derived.
+- The panel lists the authenticated investor's own service requests through the portal API.
+- Categories match the current `Professional Service Request` DocType options: Legal, Engineering, Financial, Licensing, Technical, Feasibility Study and Other. The 13 service cards in the V4 catalog are not 13 independent backend categories; mapping those catalog entries to these seven request categories remains a product/data decision.
+- The panel is loaded by the V4 Frappe bridge. The `services` feature flag remains opt-in and must be enabled only after the Frappe site, roles, schema migration and session/CSRF configuration are validated.
+
 ## Explicit schema gaps / next increments
 The current five DocTypes do not define a meeting/appointment record, file-submission model, notification model, or detailed 13-stage evidence/checklist history. The Investor Journey DocType currently stores one `current_stage`, one `journey_status`, assignee and target date. Therefore this increment does not invent appointment endpoints or stage-history fields. P5-B/P5-C must first approve and add those domain schemas before wiring those v4 features.
 
