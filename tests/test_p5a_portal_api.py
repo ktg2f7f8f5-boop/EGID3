@@ -86,3 +86,17 @@ def test_invalid_service_category_is_rejected_before_insert(monkeypatch):
     else:
         raise AssertionError("An unsupported service category must be rejected.")
     assert created == {}
+
+
+
+def test_professional_service_panel_is_connected_to_v4_bridge():
+    adapter = (ROOT / "frontend/egid-api-adapter.js").read_text()
+    bridge = (ROOT / "frontend/egid-v4-frappe-bridge.js").read_text()
+    panel = (ROOT / "frontend/egid-professional-services.js").read_text()
+    assert "createProfessionalServiceRequest" in adapter
+    assert "listMyProfessionalServiceRequests" in adapter
+    assert "egid.api.portal.create_professional_service_request" in adapter
+    assert "loadProfessionalServices();" in bridge
+    assert 'id: "page-services"' in panel
+    assert "EGIDApi.createProfessionalServiceRequest" in panel
+    assert "EGIDApi.listMyProfessionalServiceRequests" in panel
