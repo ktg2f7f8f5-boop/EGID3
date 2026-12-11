@@ -100,3 +100,28 @@ def test_professional_service_panel_is_connected_to_v4_bridge():
     assert 'getElementById("page-services")' in panel
     assert "EGIDApi.createProfessionalServiceRequest" in panel
     assert "EGIDApi.listMyProfessionalServiceRequests" in panel
+
+
+def test_non_object_service_payload_is_rejected(monkeypatch):
+    portal, created = _load_portal(monkeypatch, {"EGID Investor"})
+    try:
+        portal.create_professional_service_request(["Engineering"])
+    except Exception as exc:
+        assert "JSON object" in str(exc)
+    else:
+        raise AssertionError("A non-object request body must be rejected.")
+    assert created == {}
+
+
+def test_non_text_service_description_is_rejected(monkeypatch):
+    portal, created = _load_portal(monkeypatch, {"EGID Investor"})
+    try:
+        portal.create_professional_service_request({
+            "service_category": "Engineering",
+            "description": {"unexpected": "object"},
+        })
+    except Exception as exc:
+        assert "must be text values" in str(exc)
+    else:
+        raise AssertionError("A non-text description must be rejected.")
+    assert created == {}
