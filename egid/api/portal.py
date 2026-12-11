@@ -32,10 +32,14 @@ def _investor_profile():
 def _as_dict(value):
     if isinstance(value, str):
         try:
-            return frappe.parse_json(value) or {}
+            value = frappe.parse_json(value) or {}
         except Exception:
             frappe.throw("Request body must be valid JSON.")
-    return value or {}
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        frappe.throw("Request body must be a JSON object.")
+    return value
 
 
 @frappe.whitelist()
@@ -105,8 +109,12 @@ def create_professional_service_request(payload=None):
     """Create a service request for the session investor using the DocType's declared options."""
     investor = _investor_profile()
     data = _as_dict(payload)
-    category = (data.get("service_category") or "").strip()
-    description = (data.get("description") or "").strip()
+    raw_category = data.get("service_category") or ""
+    raw_description = data.get("description") or ""
+    if not isinstance(raw_category, str) or not isinstance(raw_description, str):
+        frappe.throw("Service category and description must be text values.")
+    category = raw_category.strip()
+    description = raw_description.strip()
     allowed = {
         "Legal", "Engineering", "Financial", "Licensing",
         "Technical", "Feasibility Study", "Other",
