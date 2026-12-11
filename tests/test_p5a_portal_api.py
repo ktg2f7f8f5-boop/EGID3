@@ -97,6 +97,6 @@ def test_professional_service_panel_is_connected_to_v4_bridge():
     assert "listMyProfessionalServiceRequests" in adapter
     assert "egid.api.portal.create_professional_service_request" in adapter
     assert "loadProfessionalServices();" in bridge
-    assert 'id: "page-services"' in panel
+    assert 'getElementById("page-services")' in panel
     assert "EGIDApi.createProfessionalServiceRequest" in panel
     assert "EGIDApi.listMyProfessionalServiceRequests" in panel
