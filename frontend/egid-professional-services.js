@@ -62,6 +62,14 @@
     if (heading?.nextElementSibling) page.insertBefore(panel, heading.nextElementSibling);
     else page.append(panel);
 
+    async function loadCatalog() {
+      const result = await root.EGIDApi.getProfessionalServiceCatalog();
+      if (result.source === "backend" && Array.isArray(result.data) && result.data.length) {
+        serviceCode.replaceChildren(node("option", { value: "" }, "اختر الخدمة المطلوبة"));
+        result.data.forEach((item) => serviceCode.append(node("option", { value: item.id }, item.title_ar || item.id)));
+      }
+    }
+
     async function load() {
       const result = await root.EGIDApi.listMyProfessionalServiceRequests();
       list.replaceChildren();
@@ -86,7 +94,7 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!serviceCode.value) {
-        feedback.textContent = "اختر قسم الخدمة أولاً.";
+        feedback.textContent = "اختر الخدمة المطلوبة أولاً.";
         serviceCode.focus();
         return;
       }
@@ -108,6 +116,7 @@
       }
     });
 
+    loadCatalog();
     load();
   }
 
