@@ -4,7 +4,7 @@ on:
     paths: ["egid/**", "frontend/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
   push:
     branches: ["codex/egid3-phase3-foundation"]
-    paths: ["egid/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
+    paths: ["egid/**", "frontend/**", "tests/**", "setup.py", "pyproject.toml", ".github/workflows/frappe-app-check.yml"]
   workflow_dispatch:
 permissions:
   contents: read
