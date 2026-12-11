@@ -31,12 +31,14 @@ bench --site egid-test.local install-app erpnext
 
 # Fetch EGID from the approved repository branch and install the custom app.
 bench get-app https://github.com/ktg2f7f8f5-boop/EGID3.git --branch codex/egid3-phase3-foundation
+# Pin EGID to the reviewed source snapshot used for this P2 baseline.
+git -C apps/egid checkout bc120521c6c39d7cc89424e6378bd05530589e6e
 bench --site egid-test.local install-app egid
 bench --site egid-test.local migrate
 bench --site egid-test.local list-apps
 ~~~
 
-The EGID package name is `egid` (confirmed by the repository's `pyproject.toml`, `setup.py`, and `egid/__init__.py`). The source branch is `codex/egid3-phase3-foundation`; do not use the retired `codex/egid-frappe-erpnext-p1` reference.
+The EGID package name is `egid` (confirmed by the repository's `pyproject.toml`, `setup.py`, and `egid/__init__.py`). The source branch is `codex/egid3-phase3-foundation`; for this P2 baseline, pin the app checkout to commit `bc120521c6c39d7cc89424e6378bd05530589e6e` after fetching it. Do not use the retired `codex/egid-frappe-erpnext-p1` reference.
 
 If the Bench CLI rejects a tag checkout or dependency resolution, stop and resolve the exact version compatibility rather than switching to develop or silently floating branches. Do not treat this runbook as proof that the selected release pair has installed successfully; record actual command output and commit SHAs in the installation evidence report.
 
