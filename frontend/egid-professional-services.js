@@ -2,13 +2,19 @@
 (function (root) {
   "use strict";
   const CATEGORIES = [
-    ["Legal", "القانون والشؤون القانونية"],
-    ["Engineering", "الهندسة والتصميم"],
-    ["Financial", "الاستشارات المالية"],
-    ["Licensing", "التراخيص والموافقات"],
-    ["Technical", "الدعم الفني والتقني"],
-    ["Feasibility Study", "دراسات الجدوى"],
-    ["Other", "خدمات أخرى"]
+    ["SRV-1", "التراخيص والموافقات الحكومية"],
+    ["SRV-2", "التسويق والمبيعات"],
+    ["SRV-3", "الموارد البشرية"],
+    ["SRV-4", "الخدمات القانونية"],
+    ["SRV-5", "المحاسبة والضرائب والتمويل"],
+    ["SRV-6", "المشتريات والتوريدات"],
+    ["SRV-7", "الإنشاءات والمقاولات"],
+    ["SRV-8", "الهندسة والتصميم"],
+    ["SRV-9", "النقل واللوجستيات"],
+    ["SRV-10", "الصناعات الوسيطة والتصنيع لدى الغير"],
+    ["SRV-11", "الاستشارات ودراسات الجدوى"],
+    ["SRV-12", "الترجمة وخدمات المستثمر الأجنبي"],
+    ["SRV-13", "الإسكان والخدمات المساندة"]
   ];
 
   function node(tag, attrs, text) {
@@ -33,11 +39,11 @@
       "أرسل طلب خدمة مرتبطًا بحساب المستثمر، وتابع حالته من نفس الصفحة. يتم تحديد هوية المستثمر وحالة الطلب من الخادم."));
 
     const form = node("form", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:12px;background:var(--surface-2,rgba(120,130,140,.06));border-radius:10px" });
-    const categoryLabel = node("label", { style: "display:grid;gap:5px;font-size:12px" }, "القسم المطلوب");
-    const category = node("select", { name: "service_category", required: "required" });
-    category.append(node("option", { value: "" }, "اختر نوع الخدمة"));
-    CATEGORIES.forEach(([value, label]) => category.append(node("option", { value }, label)));
-    categoryLabel.append(category);
+    const categoryLabel = node("label", { style: "display:grid;gap:5px;font-size:12px" }, "الخدمة المطلوبة");
+    const serviceCode = node("select", { name: "service_code", required: "required" });
+    serviceCode.append(node("option", { value: "" }, "اختر الخدمة المطلوبة"));
+    CATEGORIES.forEach(([value, label]) => serviceCode.append(node("option", { value }, label)));
+    categoryLabel.append(serviceCode);
     form.append(categoryLabel);
 
     const descriptionLabel = node("label", { style: "grid-column:1/-1;display:grid;gap:5px;font-size:12px" }, "وصف الطلب");
@@ -72,22 +78,22 @@
         const card = node("article", { style: "padding:10px;border:1px solid var(--border,#667085);border-radius:9px" });
         card.append(node("strong", {}, String(request.name || "طلب خدمة") + " · " + String(request.request_status || "غير محدد")));
         card.append(node("p", { style: "font-size:12px;color:var(--text-muted);margin:5px 0 0" },
-          [request.service_category, request.description].filter(Boolean).join(" — ") || "لا يوجد وصف إضافي."));
+          [request.service_title || request.service_code || request.service_category, request.description].filter(Boolean).join(" — ") || "لا يوجد وصف إضافي."));
         list.append(card);
       });
     }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!category.value) {
+      if (!serviceCode.value) {
         feedback.textContent = "اختر قسم الخدمة أولاً.";
-        category.focus();
+        serviceCode.focus();
         return;
       }
       submit.disabled = true;
       feedback.textContent = "جارٍ إرسال الطلب إلى خادم EGID…";
       const result = await root.EGIDApi.createProfessionalServiceRequest({
-        service_category: category.value,
+        service_code: serviceCode.value,
         description: description.value.trim()
       });
       submit.disabled = false;
