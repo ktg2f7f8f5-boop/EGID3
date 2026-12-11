@@ -112,3 +112,9 @@ def test_frontend_changes_trigger_push_ci():
     workflow = (ROOT / ".github/workflows/frappe-app-check.yml").read_text()
     push = workflow.split("  push:", 1)[1].split("  workflow_dispatch:", 1)[0]
     assert '"frontend/**"' in push
+
+
+def test_expert_availability_compares_normalized_time_values():
+    source = (ROOT / "egid/api/expert_sessions.py").read_text()
+    assert "from frappe.utils import get_datetime, get_time, getdate, now_datetime" in source
+    assert "if get_time(end) <= get_time(start):" in source
