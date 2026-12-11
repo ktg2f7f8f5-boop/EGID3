@@ -97,3 +97,18 @@ def test_frontend_adapter_keeps_server_reachable_after_permission_error():
     source = (ROOT / "frontend/egid-api-adapter.js").read_text()
     assert "let reachedServer = false;" in source
     assert 'return { source: "backend", data: null, error: state.error };' in source
+
+
+def test_expert_availability_inputs_are_validated_before_save():
+    source = (ROOT / "egid/api/expert_sessions.py").read_text()
+    assert "def _validate_availability_slot(values):" in source
+    assert "Choose a valid weekday." in source
+    assert "Availability end time must be later than start time" in source
+    assert "Availability end date cannot be earlier than its start date." in source
+    assert "_validate_availability_slot({**current, **values})" in source
+
+
+def test_frontend_changes_trigger_push_ci():
+    workflow = (ROOT / ".github/workflows/frappe-app-check.yml").read_text()
+    push = workflow.split("  push:", 1)[1].split("  workflow_dispatch:", 1)[0]
+    assert '"frontend/**"' in push
