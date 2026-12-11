@@ -1,7 +1,7 @@
 from urllib.parse import urlparse
 
 import frappe
-from frappe.utils import get_datetime, now_datetime
+from frappe.utils import get_datetime, getdate, now_datetime
 
 STAFF_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager", "System Manager"}
 PROVIDER_ROLE = "EGID Service Provider"
@@ -107,6 +107,29 @@ def _notify_session(doc, event):
             frappe.log_error(frappe.get_traceback(), "EGID expert session notification failed")
 
 
+def _validate_availability_slot(values):
+    weekdays = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
+    weekday = values.get("weekday")
+    start = values.get("start_time")
+    end = values.get("end_time")
+    if weekday not in weekdays:
+        frappe.throw("Choose a valid weekday.")
+    if not (start and end):
+        frappe.throw("Availability start and end times are required.")
+    if str(end) <= str(start):
+        frappe.throw("Availability end time must be later than start time; overnight slots must be split across days.")
+    valid_from = values.get("valid_from")
+    valid_until = values.get("valid_until")
+    if valid_from and valid_until and getdate(valid_until) < getdate(valid_from):
+        frappe.throw("Availability end date cannot be earlier than its start date.")
+    mode = values.get("session_mode")
+    if mode and mode not in {"Any", "Online", "In Person", "Phone"}:
+        frappe.throw("Unsupported availability session mode.")
+    notes = values.get("availability_notes")
+    if notes and len(notes) > 1000:
+        frappe.throw("Availability notes exceed 1000 characters.")
+
+
 def _availability_actor(expert_user=None):
     user, roles = _roles()
     is_staff = bool(roles & STAFF_ROLES)
@@ -143,10 +166,15 @@ def save_expert_availability(payload=None):
         frappe.throw("Unsupported availability field.")
     _, target, is_staff = _availability_actor(data.get("expert_user"))
     values = {key: value for key, value in data.items() if key in allowed - {"name", "expert_user"}}
+    current = {}
     if data.get("name"):
-        doc = frappe.get_doc("Expert Availability", data["name"])
-        if doc.expert_user != target:
+        existing = frappe.get_doc("Expert Availability", data["name"])
+        if existing.expert_user != target:
             frappe.throw("Availability record does not belong to this expert.", frappe.PermissionError)
+        current = {key: existing.get(key) for key in ("weekday", "start_time", "end_time", "valid_from", "valid_until", "session_mode", "availability_notes")}
+    _validate_availability_slot({**current, **values})
+    if data.get("name"):
+        doc = existing
         doc.update(values)
     else:
         doc = frappe.get_doc({"doctype": "Expert Availability", "expert_user": target, **values})
