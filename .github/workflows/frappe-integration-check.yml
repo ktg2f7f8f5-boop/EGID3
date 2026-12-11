@@ -43,7 +43,7 @@ jobs:
       - name: Install system prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential curl git libffi-dev libmariadb-dev libssl-dev mariadb-client pkg-config xvfb
+          sudo apt-get install -y build-essential curl git libffi-dev libmariadb-dev libssl-dev mariadb-client pkg-config redis-server xvfb
           python -m pip install --upgrade "pip>=25.3"
           npm install --global yarn@1.22.22
           python -m pip install frappe-bench
