@@ -42,12 +42,14 @@ window.EGID_CONFIG = {
 ```
 Listen for `egid:connection-change` to render a connection indicator. Do not mark the UI as connected until a successful API response. When the backend is absent or fails, keep the existing v4 local/demo experience and label it as local / not synchronized. Do not move passwords, API keys or session tokens into localStorage.
 
-## V4 professional-service request UI
-- Added a responsive request panel to the existing `page-services` screen.
-- The panel submits only `service_category` and `description`; investor identity and initial status remain server-derived.
-- The panel lists the authenticated investor's own service requests through the portal API.
-- Categories match the current `Professional Service Request` DocType options: Legal, Engineering, Financial, Licensing, Technical, Feasibility Study and Other. The 13 service cards in the V4 catalog are not 13 independent backend categories; mapping those catalog entries to these seven request categories remains a product/data decision.
-- The panel is loaded by the V4 Frappe bridge. The `services` feature flag remains opt-in and must be enabled only after the Frappe site, roles, schema migration and session/CSRF configuration are validated.
+## V4 professional-service request UI and lifecycle
+- Added a responsive request panel to the existing `page-services` screen, using the V4 catalog's 13 stable identifiers (`SRV-1` through `SRV-13`).
+- The canonical catalog is held and returned by the server through `egid.api.portal.get_professional_service_catalog`; the browser loads those server-owned identifiers and Arabic titles.
+- New submissions send `service_code` and `description`. The server validates the code against the canonical catalog and derives `service_title`; it never trusts a client-supplied title, investor identity or initial status.
+- The DocType now stores `service_code` and `service_title`. The former `service_category` field is optional and remains supported for legacy clients and existing records; no speculative mapping from the 13 V4 entries to the seven legacy categories is performed.
+- The investor portal continues to list only the authenticated investor's own requests, including the catalog code and title.
+- Staff-only workflow endpoints support controlled status transitions and assignment to a user with the `EGID Service Provider` role. Invalid transitions are rejected. The current status vocabulary remains the existing DocType vocabulary: Submitted, Under Review, In Progress, Awaiting Investor, Completed, Rejected and Cancelled.
+- The services feature flag remains opt-in and must be enabled only after the Frappe site, schema migration, roles, session and CSRF configuration are validated.
 
 ## Explicit schema gaps / next increments
 The current five DocTypes do not define a meeting/appointment record, file-submission model, notification model, or detailed 13-stage evidence/checklist history. The Investor Journey DocType currently stores one `current_stage`, one `journey_status`, assignee and target date. Therefore this increment does not invent appointment endpoints or stage-history fields. P5-B/P5-C must first approve and add those domain schemas before wiring those v4 features.
