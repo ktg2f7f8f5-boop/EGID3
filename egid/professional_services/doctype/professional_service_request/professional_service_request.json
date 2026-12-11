@@ -11,6 +11,8 @@
   "allow_rename": 0,
   "field_order": [
     "investor",
+    "service_code",
+    "service_title",
     "service_category",
     "request_status",
     "assigned_to",
@@ -25,10 +27,26 @@
       "options": "Investor Profile"
     },
     {
+      "fieldname": "service_code",
+      "label": "Service Code",
+      "fieldtype": "Data",
+      "reqd": 0,
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "service_title",
+      "label": "Service Item",
+      "fieldtype": "Data",
+      "reqd": 0,
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
       "fieldname": "service_category",
       "label": "Service Category",
       "fieldtype": "Select",
-      "reqd": 1,
+      "reqd": 0,
       "options": "Legal\nEngineering\nFinancial\nLicensing\nTechnical\nFeasibility Study\nOther"
     },
     {
