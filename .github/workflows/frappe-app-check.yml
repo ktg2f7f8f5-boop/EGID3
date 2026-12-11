@@ -25,6 +25,7 @@ jobs:
           node --check frontend/egid-api-adapter.js
           node --check frontend/egid-v4-frappe-bridge.js
           node --check frontend/egid-expert-sessions.js
+          node --check frontend/egid-professional-services.js
       - name: Validate DocType JSON
         run: |
           python - <<'PY'
