@@ -93,11 +93,16 @@ def test_professional_service_panel_is_connected_to_v4_bridge():
     adapter = (ROOT / "frontend/egid-api-adapter.js").read_text()
     bridge = (ROOT / "frontend/egid-v4-frappe-bridge.js").read_text()
     panel = (ROOT / "frontend/egid-professional-services.js").read_text()
+    assert "getProfessionalServiceCatalog" in adapter
+    assert "transitionProfessionalServiceRequest" in adapter
+    assert "assignProfessionalServiceRequest" in adapter
     assert "createProfessionalServiceRequest" in adapter
     assert "listMyProfessionalServiceRequests" in adapter
     assert "egid.api.portal.create_professional_service_request" in adapter
     assert "loadProfessionalServices();" in bridge
     assert 'getElementById("page-services")' in panel
+    assert "EGIDApi.getProfessionalServiceCatalog" in panel
+    assert "service_code: serviceCode.value" in panel
     assert "EGIDApi.createProfessionalServiceRequest" in panel
     assert "EGIDApi.listMyProfessionalServiceRequests" in panel
 
