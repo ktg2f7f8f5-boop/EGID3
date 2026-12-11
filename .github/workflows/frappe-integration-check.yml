@@ -1,0 +1,94 @@
+name: Frappe and ERPNext disposable integration
+on:
+  push:
+    branches: ["codex/egid3-phase3-foundation"]
+  pull_request:
+    branches: ["codex/egid3-phase3-foundation"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: egid-frappe-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  install-migrate-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: egid_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - name: Checkout EGID source under test
+        uses: actions/checkout@v4
+        with:
+          path: egid-source
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install system prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl git libffi-dev libmariadb-dev libssl-dev mariadb-client pkg-config xvfb
+          python -m pip install --upgrade "pip>=25.3"
+          npm install --global yarn@1.22.22
+          python -m pip install frappe-bench
+      - name: Initialize disposable Bench and pin framework releases
+        run: |
+          bench init egid-bench --frappe-branch version-16 --python "$(which python)" --skip-assets
+          cd egid-bench
+          git -C apps/frappe checkout v16.65.0
+          python -m pip install -e apps/frappe
+          bench get-app https://github.com/frappe/erpnext --branch version-16
+          git -C apps/erpnext checkout v16.63.0
+          python -m pip install -e apps/erpnext
+          bench get-app "$GITHUB_WORKSPACE/egid-source"
+          git -C apps/egid rev-parse HEAD
+          python -m pip install -e apps/egid
+      - name: Create disposable site, install apps, and migrate
+        env:
+          DB_HOST: 127.0.0.1
+        run: |
+          cd egid-bench
+          bench new-site egid-test.local --db-root-username root --db-root-password root --admin-password admin --db-host "$DB_HOST" --no-mariadb-socket
+          bench --site egid-test.local install-app erpnext
+          bench --site egid-test.local install-app egid
+          bench --site egid-test.local migrate
+          bench --site egid-test.local migrate
+          bench --site egid-test.local list-apps
+      - name: Verify installed release pins and EGID health method
+        run: |
+          cd egid-bench
+          bench version
+          bench --site egid-test.local execute egid.api.health.ping
+          bench --site egid-test.local execute frappe.get_installed_apps
+      - name: Preserve installation evidence
+        if: always()
+        run: |
+          mkdir -p integration-evidence
+          if [ -d egid-bench ]; then
+            (cd egid-bench && bench version) > integration-evidence/versions.txt 2>&1 || true
+            (cd egid-bench && git -C apps/frappe rev-parse HEAD && git -C apps/erpnext rev-parse HEAD && git -C apps/egid rev-parse HEAD) > integration-evidence/source-shas.txt 2>&1 || true
+            cp -f egid-bench/logs/* integration-evidence/ 2>/dev/null || true
+          fi
+      - name: Upload integration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: egid-frappe-integration-evidence
+          path: integration-evidence/
+          if-no-files-found: warn
