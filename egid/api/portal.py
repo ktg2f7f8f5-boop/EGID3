@@ -187,7 +187,7 @@ def transition_professional_service_request(name, target_status, comment=None):
     _service_staff()
     if not isinstance(name, str) or not name.strip():
         frappe.throw("Request name is required.")
-    if target_status not in SERVICE_STATUS_TRANSITIONS:
+    if not isinstance(target_status, str) or target_status not in SERVICE_STATUS_TRANSITIONS:
         frappe.throw("Unsupported professional service status.")
     doc = frappe.get_doc("Professional Service Request", name)
     if target_status not in SERVICE_STATUS_TRANSITIONS.get(doc.request_status, set()):
@@ -209,6 +209,8 @@ def assign_professional_service_request(name, assigned_to):
         frappe.throw("The selected user does not exist.")
     if "EGID Service Provider" not in set(frappe.get_roles(assigned_to)):
         frappe.throw("The selected user must have the EGID Service Provider role.")
+    name = name.strip()
+    assigned_to = assigned_to.strip()
     doc = frappe.get_doc("Professional Service Request", name)
     doc.assigned_to = assigned_to
     doc.save(ignore_permissions=True)
