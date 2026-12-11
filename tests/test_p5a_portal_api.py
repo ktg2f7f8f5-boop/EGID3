@@ -125,3 +125,80 @@ def test_non_text_service_description_is_rejected(monkeypatch):
     else:
         raise AssertionError("A non-text description must be rejected.")
     assert created == {}
+
+
+def test_v4_service_catalog_has_all_thirteen_stable_codes(monkeypatch):
+    portal, _ = _load_portal(monkeypatch, {"EGID Investor"})
+    catalog = portal.get_professional_service_catalog()
+    assert len(catalog) == 13
+    assert [item["id"] for item in catalog] == [f"SRV-{n}" for n in range(1, 14)]
+    assert catalog[0]["title_ar"] == "التراخيص والموافقات الحكومية"
+    assert catalog[-1]["title_ar"] == "الإسكان والخدمات المساندة"
+
+
+def test_catalog_service_request_derives_title_and_identity_on_server(monkeypatch):
+    portal, created = _load_portal(monkeypatch, {"EGID Investor"})
+    result = portal.create_professional_service_request({
+        "service_code": "SRV-8",
+        "description": "مراجعة التصميم الهندسي",
+        "investor": "INV-ATTACK",
+        "service_title": "عنوان يرسله العميل",
+        "request_status": "Completed",
+    })
+    assert result["service_code"] == "SRV-8"
+    assert result["service_title"] == "الهندسة والتصميم"
+    assert created["values"]["investor"] == "INV-001"
+    assert created["values"]["service_title"] == "الهندسة والتصميم"
+    assert created["values"]["service_code"] == "SRV-8"
+    assert created["values"]["request_status"] == "Submitted"
+
+
+def test_unknown_catalog_service_code_is_rejected_before_insert(monkeypatch):
+    portal, created = _load_portal(monkeypatch, {"EGID Investor"})
+    try:
+        portal.create_professional_service_request({"service_code": "SRV-999"})
+    except Exception as exc:
+        assert "Unsupported professional service code" in str(exc)
+    else:
+        raise AssertionError("Unknown service codes must be rejected.")
+    assert created == {}
+
+
+def test_legacy_service_category_remains_supported(monkeypatch):
+    portal, created = _load_portal(monkeypatch, {"EGID Investor"})
+    result = portal.create_professional_service_request({"service_category": "Engineering"})
+    assert result["request_status"] == "Submitted"
+    assert created["values"]["service_category"] == "Engineering"
+    assert created["values"]["service_code"] is None
+
+
+def test_service_status_transition_requires_staff_and_valid_transition(monkeypatch):
+    portal, _ = _load_portal(monkeypatch, {"EGID Case Officer"})
+    class WorkflowDoc:
+        name = "SRV-00001"
+        request_status = "Submitted"
+        def save(self, **kwargs):
+            self.saved = kwargs
+        def add_comment(self, *args):
+            self.comment = args
+    request = WorkflowDoc()
+    portal.frappe.get_doc = lambda *args: request
+    result = portal.transition_professional_service_request("SRV-00001", "Under Review", "تمت المراجعة")
+    assert result["request_status"] == "Under Review"
+    assert request.saved == {"ignore_permissions": True}
+    try:
+        portal.transition_professional_service_request("SRV-00001", "Completed")
+    except Exception as exc:
+        assert "transition is not allowed" in str(exc)
+    else:
+        raise AssertionError("Invalid state transitions must be rejected.")
+
+
+def test_service_workflow_denies_non_staff_users(monkeypatch):
+    portal, _ = _load_portal(monkeypatch, {"EGID Service Provider"})
+    try:
+        portal.transition_professional_service_request("SRV-00001", "Under Review")
+    except Exception as exc:
+        assert "Staff permission" in str(exc)
+    else:
+        raise AssertionError("A service provider must not manage request workflow.")
