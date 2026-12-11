@@ -56,7 +56,10 @@
     },
     getMyPortal: function () { return features.investorPortal ? request("egid.api.portal.get_my_portal") : Promise.resolve({ source: "demo", data: null }); },
     createBrokerageRequest: function (payload) { return features.brokerage ? request("egid.api.portal.create_brokerage_request", { payload: payload || {} }) : Promise.resolve({ source: "demo", data: null }); },
+    getProfessionalServiceCatalog: function () { return features.services ? request("egid.api.portal.get_professional_service_catalog") : Promise.resolve({ source: "demo", data: null }); },
     createProfessionalServiceRequest: function (payload) { return features.services ? request("egid.api.portal.create_professional_service_request", { payload: payload || {} }) : Promise.resolve({ source: "demo", data: null }); },
+    transitionProfessionalServiceRequest: function (name, targetStatus, comment) { return features.services ? request("egid.api.portal.transition_professional_service_request", { name: name, target_status: targetStatus, comment: comment || "" }) : Promise.resolve({ source: "demo", data: null }); },
+    assignProfessionalServiceRequest: function (name, assignedTo) { return features.services ? request("egid.api.portal.assign_professional_service_request", { name: name, assigned_to: assignedTo }) : Promise.resolve({ source: "demo", data: null }); },
     listMyProfessionalServiceRequests: function () {
       if (!features.services) return Promise.resolve({ source: "demo", data: null });
       return request("egid.api.portal.get_my_portal").then(function (result) {
