@@ -207,3 +207,34 @@ def test_service_workflow_denies_non_staff_users(monkeypatch):
         assert "Staff permission" in str(exc)
     else:
         raise AssertionError("A service provider must not manage request workflow.")
+
+
+def test_service_assignment_requires_provider_role_and_records_assignee(monkeypatch):
+    portal, _ = _load_portal(monkeypatch, {"EGID Manager"})
+    class AssignmentDoc:
+        name = "SRV-00001"
+        assigned_to = None
+        def save(self, **kwargs):
+            self.saved = kwargs
+        def add_comment(self, *args):
+            self.comment = args
+    request = AssignmentDoc()
+    portal.frappe.get_doc = lambda *args: request
+    portal.frappe.db.get_value = lambda *args: "provider@example.test"
+    portal.frappe.get_roles = lambda user: ["EGID Manager"] if user == "investor@example.test" else ["EGID Service Provider"]
+    result = portal.assign_professional_service_request(" SRV-00001 ", " provider@example.test ")
+    assert result == {"name": "SRV-00001", "assigned_to": "provider@example.test"}
+    assert request.saved == {"ignore_permissions": True}
+    assert request.comment == ("Comment", "Assigned to provider@example.test")
+
+
+def test_service_assignment_rejects_non_provider_user(monkeypatch):
+    portal, _ = _load_portal(monkeypatch, {"EGID Manager"})
+    portal.frappe.db.get_value = lambda *args: "ordinary@example.test"
+    portal.frappe.get_roles = lambda user: ["EGID Manager"] if user == "investor@example.test" else ["EGID Investor"]
+    try:
+        portal.assign_professional_service_request("SRV-00001", "ordinary@example.test")
+    except Exception as exc:
+        assert "EGID Service Provider" in str(exc)
+    else:
+        raise AssertionError("Only EGID Service Providers can be assigned.")
