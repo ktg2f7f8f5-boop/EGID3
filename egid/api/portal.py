@@ -164,7 +164,10 @@ def create_professional_service_request(payload=None):
         "description": description,
     })
     doc.insert(ignore_permissions=True)
-    return {"name": doc.name, "request_status": doc.request_status, "service_code": service_code or None, "service_title": catalog_item["title_ar"] if catalog_item else None}
+    result = {"name": doc.name, "request_status": doc.request_status}
+    if catalog_item:
+        result.update({"service_code": service_code, "service_title": catalog_item["title_ar"]})
+    return result
 
 
 @frappe.whitelist()
