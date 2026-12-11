@@ -1,7 +1,7 @@
 from urllib.parse import urlparse
 
 import frappe
-from frappe.utils import get_datetime, getdate, now_datetime
+from frappe.utils import get_datetime, get_time, getdate, now_datetime
 
 STAFF_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager", "System Manager"}
 PROVIDER_ROLE = "EGID Service Provider"
@@ -116,7 +116,7 @@ def _validate_availability_slot(values):
         frappe.throw("Choose a valid weekday.")
     if not (start and end):
         frappe.throw("Availability start and end times are required.")
-    if str(end) <= str(start):
+    if get_time(end) <= get_time(start):
         frappe.throw("Availability end time must be later than start time; overnight slots must be split across days.")
     valid_from = values.get("valid_from")
     valid_until = values.get("valid_until")
