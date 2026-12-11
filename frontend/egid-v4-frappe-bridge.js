@@ -152,10 +152,26 @@
     document.head.append(script);
   }
 
+  function loadProfessionalServices() {
+    if (document.getElementById("egid-professional-services-script")) return;
+    const bridgeScript = document.querySelector('script[src*="egid-v4-frappe-bridge.js"]');
+    const src = bridgeScript ? new URL("egid-professional-services.js", bridgeScript.src).href : "frontend/egid-professional-services.js";
+    const script = document.createElement("script");
+    script.id = "egid-professional-services-script";
+    script.src = src;
+    script.defer = true;
+    script.onerror = function () {
+      const node = document.getElementById("egid-backend-status");
+      if (node) node.textContent += " · تعذر تحميل واجهة طلبات الخدمات المهنية.";
+    };
+    document.head.append(script);
+  }
+
   function init() {
     if (!window.EGIDApi) return;
     configure();
     loadExpertSessions();
+    loadProfessionalServices();
     installHealthCheck();
     installSaveHook();
     installCatalog();
