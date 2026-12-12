@@ -44,6 +44,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential curl git libffi-dev libmariadb-dev libssl-dev mariadb-client pkg-config redis-server xvfb
+          sudo systemctl start redis-server
           python -m pip install --upgrade "pip>=25.3"
           npm install --global yarn@1.22.22
           python -m pip install frappe-bench
@@ -81,7 +82,17 @@ jobs:
           bench new-site egid-test.local --db-root-username root --db-root-password root --admin-password admin --db-host "$DB_HOST" --no-mariadb-socket
           bench --site egid-test.local install-app erpnext
           bench --site egid-test.local install-app egid
-          bench --site egid-test.local migrate
+          # Frappe migrate requires the Bench Redis services, not just MariaDB.
+          nohup bench start > /tmp/egid-bench-services.log 2>&1 &
+          echo $! > /tmp/egid-bench-services.pid
+          for attempt in $(seq 1 60); do
+            if redis-cli -p 13000 ping 2>/dev/null | grep -q PONG; then
+              echo "Frappe Redis cache is ready."
+              break
+            fi
+            sleep 2
+          done
+          redis-cli -p 13000 ping | grep -q PONG
           bench --site egid-test.local migrate
           bench --site egid-test.local list-apps
       - name: Verify installed release pins and EGID health method
