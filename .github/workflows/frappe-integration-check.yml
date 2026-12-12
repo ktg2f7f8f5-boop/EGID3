@@ -56,7 +56,9 @@ jobs:
           bench get-app https://github.com/frappe/erpnext --branch version-16
           git -C apps/erpnext checkout v16.63.0
           python -m pip install -e apps/erpnext
-          bench get-app "$GITHUB_WORKSPACE/egid-source"
+          # The EGID app has no bundled Desk assets; skip Bench auto-build here.
+          # Asset compilation is not required to validate install/migrate/API behavior.
+          bench get-app "$GITHUB_WORKSPACE/egid-source" --skip-assets
           git -C apps/egid rev-parse HEAD
           python -m pip install -e apps/egid
       - name: Create disposable site, install apps, and migrate
