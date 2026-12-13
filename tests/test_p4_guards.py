@@ -34,3 +34,12 @@ def test_published_asset_can_be_reserved_and_reservation_can_be_released():
     assert '"Published": {"Reserved", "Archived"}' in source
     assert '"Reserved": {"Published", "Closed", "Archived"}' in source
     assert 'target_status in {"Draft", "Archived", "Reserved", "Closed"}' in source
+
+
+def test_asset_status_transitions_are_audited_and_system_manager_can_administer():
+    source = Path("egid/industrial_marketplace/doctype/industrial_asset/industrial_asset.py").read_text()
+    assert "from egid.audit import record_event" in source
+    assert '"Industrial Asset Status Changed"' in source
+    assert '"System Manager"' in source.split("STAFF_ROLES =", 1)[1].split("\n", 1)[0]
+    assert '"System Manager"' in source.split("REVIEW_ROLES =", 1)[1].split("\n", 1)[0]
+    assert '"System Manager"' in source.split("PUBLISH_ROLES =", 1)[1].split("\n", 1)[0]
