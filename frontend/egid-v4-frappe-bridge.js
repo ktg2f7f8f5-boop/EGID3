@@ -32,9 +32,11 @@
     const node = ensureStatus();
     if (!node.isConnected) return;
     const s = window.EGIDApi?.status?.() || {};
-    node.textContent = s.online && s.mode === "connected"
-      ? "🟢 متصل بخادم Frappe — تم التحقق من استجابة API."
-      : "🟡 وضع تجريبي محلي — لا يتم إرسال البيانات إلى الخادم." + (s.error ? " · " + String(s.error).slice(0, 140) : "");
+    node.textContent = s.online && s.mode === "connected" && !s.error
+      ? "🟢 متصل بخادم Frappe — استجابة API سليمة."
+      : s.online && s.error
+        ? "🟠 وصلنا إلى خادم Frappe لكن الطلب لم يكتمل: " + String(s.error).slice(0, 140)
+        : "🟡 وضع تجريبي محلي — لا يتم إرسال البيانات إلى الخادم." + (s.error ? " · " + String(s.error).slice(0, 140) : "");
   }
 
   function configure() {
