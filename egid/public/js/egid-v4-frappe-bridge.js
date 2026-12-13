@@ -32,9 +32,15 @@
     const node = ensureStatus();
     if (!node.isConnected) return;
     const s = window.EGIDApi?.status?.() || {};
-    node.textContent = s.online && s.mode === "connected" && !s.error
+    const live = s.online && s.mode === "connected";
+    [["login-role", !live], ["reg-role", !live], ["reg-pass", !live]].forEach(function (entry) {
+      const control = document.getElementById(entry[0]);
+      const field = control?.closest(".field");
+      if (field) field.style.display = entry[1] ? "" : "none";
+    });
+    node.textContent = live && !s.error
       ? "🟢 متصل بخادم Frappe — استجابة API سليمة."
-      : s.online && s.error
+      : live && s.error
         ? "🟠 وصلنا إلى خادم Frappe لكن الطلب لم يكتمل: " + String(s.error).slice(0, 140)
         : "🟡 وضع تجريبي محلي — لا يتم إرسال البيانات إلى الخادم." + (s.error ? " · " + String(s.error).slice(0, 140) : "");
   }
