@@ -45,3 +45,18 @@ def test_v4_opportunity_gis_marks_unverified_coordinates_and_survey_dimensions()
     assert "status: 'قيد التحقق'" in root_html
     assert "P1–P4 معتمد مساحياً" not in root_html
     assert "P1–P4 معتمد مساحياً" not in site_html
+
+
+def test_pages_preview_stages_local_frontend_scripts_before_upload():
+    workflow = Path(".github/workflows/pages-preview.yml").read_text(encoding="utf-8")
+    assert '"frontend/**"' in workflow
+    assert "cp -R frontend/. site/frontend/" in workflow
+    assert 'path: site' in workflow
+    for name in (
+        "egid-opportunity-gis.js",
+        "egid-api-adapter.js",
+        "egid-v4-frappe-bridge.js",
+        "egid-expert-sessions.js",
+        "egid-professional-services.js",
+    ):
+        assert name in workflow
