@@ -1246,11 +1246,11 @@
         </form>
 
         <form id="form-register" class="hidden" style="margin-top:16px;" onsubmit="event.preventDefault();submitRegister();">
-          <div class="field"><label data-i18n="lblRole">نوع الحساب / القسم</label><select id="reg-role"><option value="investor">مستثمر</option><option value="asset_owner">مالك أصل صناعي</option><option value="expert">خبير / استشاري</option><option value="accountant">محاسب / مدير مالي</option><option value="engineer">مهندس</option><option value="contractor">مقاول</option><option value="broker">وسيط</option><option value="supervisor">مشرف / مسؤول (صلاحيات مؤقتة)</option><option value="dept_licensing">قسم التراخيص والموافقات</option><option value="dept_consulting">قسم الاستشارات</option><option value="dept_supply_hr">قسم التوريد والعمالة</option><option value="dept_brokerage">قسم الوساطة والأصول</option></select></div>
+          <div class="field"><label data-i18n="lblRole">نوع الحساب / القسم</label><select id="reg-role" disabled><option value="investor" selected>مستثمر</option></select></div>
           <div class="field"><label data-i18n="lblName">الاسم الكامل</label><input type="text" id="reg-name" autocomplete="name" placeholder="أحمد محمود" /></div>
           <div class="field"><label data-i18n="lblEmail">البريد الإلكتروني</label><input type="email" id="reg-email" autocomplete="email" placeholder="support@demo.egid.eg" /></div>
           <div class="field"><label>رقم الهاتف / واتساب (للتسجيل والتعبئة التلقائية)</label><input type="tel" id="reg-phone" autocomplete="tel" placeholder="01000000000" /></div>
-          <div class="field"><label data-i18n="lblPass">كلمة المرور</label><input type="password" id="reg-pass" autocomplete="new-password" placeholder="8+" /></div>
+          <div class="field"><label data-i18n="lblPass">كلمة المرور (للمعاينة المحلية فقط)</label><input type="password" id="reg-pass" autocomplete="new-password" placeholder="8+" /></div><p class="muted">في الاتصال الفعلي: يُرسل طلب التسجيل للمراجعة فقط، ولا تُرسل كلمة المرور أو تُنشأ صلاحية قبل اعتماد EGID.</p>
           <div id="reg-err" class="field-err" data-i18n="errReg">يرجى استكمال البيانات بشكل صحيح.</div>
           <button type="submit" class="btn-block" data-i18n="btnCreate">إنشاء الحساب</button>
           <button type="button" class="btn-ghost" onclick="backToWelcome()" data-i18n="btnBack">→ رجوع</button>
@@ -4009,46 +4009,79 @@ async function verifyOwnerPin() {
   function isPhoneIdentifier(v) { return /^\+?[0-9\s\-]{10,15}$/.test(String(v || '').trim()); }
   function isEmailIdentifier(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()); }
 
-  function submitLogin() {
+  async function submitLogin() {
     if (Date.now() < EGID_AUTH_GUARD.lockedUntil) {
       toast('تم تفعيل الحماية المؤقتة ضد المحاولات المتكررة — انتظر دقيقة', 'danger');
       return;
     }
-    const ident = val('login-email'), pass = val('login-pass'), chosenRole = val('login-role') || 'investor';
+    const ident = val('login-email').trim(), pass = val('login-pass');
     document.getElementById('login-err').style.display = 'none';
     const isPhone = isPhoneIdentifier(ident), isEmail = isEmailIdentifier(ident);
-    if ((!isPhone && !isEmail) || pass.length < 4) {
+    if ((!isPhone && !isEmail) || pass.length < 8) {
       EGID_AUTH_GUARD.fails++;
       if (EGID_AUTH_GUARD.fails >= 5) { EGID_AUTH_GUARD.lockedUntil = Date.now() + 60000; logAudit('تنبيه أمني: قفل مؤقت لمحاولات دخول متكررة'); }
       document.getElementById('login-err').style.display = 'block';
       return;
     }
-    EGID_AUTH_GUARD.fails = 0;
+    if (window.EGIDApi && EGIDApi.status().online && EGIDApi.config().features.backend) {
+      const login = await EGIDApi.login(ident, pass);
+      if (login.source !== 'backend' || !login.data || login.data.message !== 'Logged In') {
+        document.getElementById('login-err').style.display = 'block';
+        toast('تعذر تسجيل الدخول إلى حساب EGID. تحقق من البيانات أو حالة الحساب.', 'danger');
+        return;
+      }
+      const portal = await EGIDApi.getMyPortal();
+      if (portal.source !== 'backend' || !portal.data || !portal.data.investor) {
+        await EGIDApi.logout();
+        document.getElementById('login-err').style.display = 'block';
+        toast('الحساب غير مرتبط بملف مستثمر معتمد في EGID. يرجى مراجعة الإدارة.', 'danger');
+        return;
+      }
+      const profile = portal.data.investor;
+      state.user = { name: profile.investor_name, email: profile.primary_email || ident, phone: profile.primary_phone || '', role: 'investor' };
+      state.ownerUnlocked = false; state.inlineOwnerEdit = false;
+      saveState(); enterApp('investor');
+      return;
+    }
+    const chosenRole = val('login-role') || 'investor';
     const normPhone = isPhone ? ident.replace(/[^0-9+]/g, '') : '';
     const normEmail = isEmail ? ident : '';
     const displayName = isEmail ? ident.split('@')[0] : ('عضو ' + normPhone.slice(-4));
     state.user = { name: displayName, email: normEmail, phone: normPhone, role: chosenRole };
-    state.ownerUnlocked = false;
-    state.inlineOwnerEdit = false;
-    logAudit(`تسجيل دخول آمن (${chosenRole}) عبر ${isPhone ? 'الهاتف' : 'البريد'}`);
-    saveState();
-    enterApp(chosenRole);
+    state.ownerUnlocked = false; state.inlineOwnerEdit = false;
+    logAudit('تسجيل دخول محاكاة محلية (' + chosenRole + ')');
+    saveState(); enterApp(chosenRole);
   }
-  function submitRegister() {
-    const name = val('reg-name'), email = val('reg-email'), phone = val('reg-phone'), pass = val('reg-pass'), rRole = val('reg-role') || 'investor';
+  async function submitRegister() {
+    const name = val('reg-name'), email = val('reg-email').trim().toLowerCase(), phone = val('reg-phone').trim();
     document.getElementById('reg-err').style.display = 'none';
-    if (!name || (!isEmailIdentifier(email) && !isPhoneIdentifier(phone)) || pass.length < 8) {
+    if (!name || (!isEmailIdentifier(email) && !isPhoneIdentifier(phone))) {
       document.getElementById('reg-err').style.display = 'block';
       return;
     }
-    state.user = { name, email: email || '', phone: phone || '', role: rRole };
+    if (window.EGIDApi && EGIDApi.status().online && EGIDApi.config().features.backend) {
+      const result = await EGIDApi.submitInvestorRegistration({
+        full_name: name, investor_type: 'Individual', email: email,
+        phone: phone, country: ''
+      });
+      if (result.source !== 'backend' || !result.data || !result.data.request_id) {
+        document.getElementById('reg-err').style.display = 'block';
+        toast(result.error || 'تعذر إرسال طلب التسجيل. حاول مرة أخرى.', 'danger');
+        return;
+      }
+      document.getElementById('form-register').reset();
+      toast('تم استلام طلبك للمراجعة. لن يتم تفعيل الحساب قبل اعتماد EGID.');
+      backToWelcome();
+      return;
+    }
+    const pass = val('reg-pass');
+    if (pass.length < 8) { document.getElementById('reg-err').style.display = 'block'; return; }
+    state.user = { name, email: email || '', phone: phone || '', role: 'investor' };
     state.usersList = state.usersList || [];
-    state.usersList.unshift({ id: 'USR-' + (state.usersList.length + 1), name, email, phone, role: rRole, active: true });
-    state.ownerUnlocked = false;
-    state.inlineOwnerEdit = false;
-    logAudit(`إنشاء حساب مشفر (${rRole}): ${name}`);
-    saveState();
-    enterApp(rRole);
+    state.usersList.unshift({ id: 'USR-' + (state.usersList.length + 1), name, email, phone, role: 'investor', active: true });
+    state.ownerUnlocked = false; state.inlineOwnerEdit = false;
+    logAudit('إنشاء حساب مستثمر في وضع المحاكاة المحلية: ' + name);
+    saveState(); enterApp('investor');
   }
   function enterApp(r) {
     if (r === 'admin' && !state.ownerUnlocked) r = 'investor';
