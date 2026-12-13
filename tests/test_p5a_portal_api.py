@@ -19,7 +19,10 @@ def _load_portal(monkeypatch, roles, profile="INV-001"):
     fake_frappe.throw = lambda message, exc=None: (_ for _ in ()).throw(
         (exc or Exception)(message)
     )
-    created = {}
+    created = {"audit_events": []}
+    fake_audit = ModuleType("egid.audit")
+    fake_audit.record_event = lambda *args: created["audit_events"].append(args)
+    monkeypatch.setitem(sys.modules, "egid.audit", fake_audit)
 
     class FakeDoc:
         name = "SRV-00001"
@@ -60,6 +63,7 @@ def test_investor_service_request_uses_guarded_server_creation(monkeypatch):
     assert created["values"]["investor"] == "INV-001"
     assert created["values"]["request_status"] == "Submitted"
     assert created["values"]["service_category"] == "Engineering"
+    assert created["audit_events"] == [("Professional Service Request Created", "Professional Service Request", "SRV-00001", "service=Engineering")]
 
 
 def test_non_investor_cannot_use_service_request_creation(monkeypatch):
@@ -72,7 +76,7 @@ def test_non_investor_cannot_use_service_request_creation(monkeypatch):
         assert "EGID Investor" in str(exc)
     else:
         raise AssertionError("A service provider must not create investor requests.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 def test_invalid_service_category_is_rejected_before_insert(monkeypatch):
@@ -85,7 +89,7 @@ def test_invalid_service_category_is_rejected_before_insert(monkeypatch):
         assert "Unsupported professional service category" in str(exc)
     else:
         raise AssertionError("An unsupported service category must be rejected.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 
@@ -115,7 +119,7 @@ def test_non_object_service_payload_is_rejected(monkeypatch):
         assert "JSON object" in str(exc)
     else:
         raise AssertionError("A non-object request body must be rejected.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 def test_non_text_service_description_is_rejected(monkeypatch):
@@ -129,7 +133,7 @@ def test_non_text_service_description_is_rejected(monkeypatch):
         assert "must be text values" in str(exc)
     else:
         raise AssertionError("A non-text description must be rejected.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 def test_v4_service_catalog_has_all_thirteen_stable_codes(monkeypatch):
@@ -166,7 +170,7 @@ def test_unknown_catalog_service_code_is_rejected_before_insert(monkeypatch):
         assert "Unsupported professional service code" in str(exc)
     else:
         raise AssertionError("Unknown service codes must be rejected.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 def test_legacy_service_category_remains_supported(monkeypatch):
@@ -238,3 +242,29 @@ def test_service_assignment_rejects_non_provider_user(monkeypatch):
         assert "EGID Service Provider" in str(exc)
     else:
         raise AssertionError("Only EGID Service Providers can be assigned.")
+
+
+
+def test_service_status_and_assignment_changes_emit_privacy_safe_audit_events(monkeypatch):
+    portal, created = _load_portal(monkeypatch, {"EGID Manager"})
+
+    class WorkflowDoc:
+        name = "SRV-00001"
+        request_status = "Submitted"
+        assigned_to = None
+        def save(self, **kwargs):
+            self.saved = kwargs
+        def add_comment(self, *args):
+            self.comment = args
+
+    request = WorkflowDoc()
+    portal.frappe.get_doc = lambda *args: request
+    portal.transition_professional_service_request("SRV-00001", "Under Review", "ملاحظة داخلية")
+    portal.frappe.db.get_value = lambda *args: "provider@example.test"
+    portal.frappe.get_roles = lambda user: ["EGID Manager"] if user == "investor@example.test" else ["EGID Service Provider"]
+    portal.assign_professional_service_request("SRV-00001", "provider@example.test")
+
+    assert created["audit_events"] == [
+        ("Professional Service Request Status Changed", "Professional Service Request", "SRV-00001", "Submitted -> Under Review"),
+        ("Professional Service Request Assigned", "Professional Service Request", "SRV-00001", "unassigned -> provider@example.test"),
+    ]

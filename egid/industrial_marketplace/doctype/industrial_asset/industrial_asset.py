@@ -1,18 +1,19 @@
 import frappe
 from frappe.model.document import Document
+from egid.audit import record_event
 
 ASSET_TRANSITIONS = {
     "Draft": {"Pending Review"},
     "Pending Review": {"Draft", "Approved"},
     "Approved": {"Published"},
-    "Published": {"Archived"},
-    "Reserved": {"Closed", "Archived"},
+    "Published": {"Reserved", "Archived"},
+    "Reserved": {"Published", "Closed", "Archived"},
     "Closed": {"Archived"},
     "Archived": set(),
 }
-STAFF_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager"}
-REVIEW_ROLES = {"EGID Reviewer", "EGID Manager"}
-PUBLISH_ROLES = {"EGID Manager"}
+STAFF_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager", "System Manager"}
+REVIEW_ROLES = {"EGID Reviewer", "EGID Manager", "System Manager"}
+PUBLISH_ROLES = {"EGID Manager", "System Manager"}
 
 
 class IndustrialAsset(Document):
@@ -68,4 +69,10 @@ def transition_asset_status(asset_name, target_status, comment=None):
         frappe.flags.egid_asset_transition = False
     if comment:
         doc.add_comment("Comment", text=frappe.utils.escape_html(str(comment)[:2000]))
+    record_event(
+        "Industrial Asset Status Changed",
+        "Industrial Asset",
+        doc.name,
+        f"{current} -> {target_status}" + (f"; {str(comment)[:500]}" if comment else ""),
+    )
     return {"name": doc.name, "listing_status": doc.listing_status}
