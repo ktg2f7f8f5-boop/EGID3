@@ -33,3 +33,17 @@ def test_journey_stage_is_a_complete_frappe_python_package():
     assert (package / "__init__.py").exists()
     source = (package / "investor_journey_stage.py").read_text()
     assert "class InvestorJourneyStage(Document):" in source
+
+
+def test_journey_transition_is_staff_gated_and_audited():
+    source = (ROOT / "egid/api/journey.py").read_text()
+    assert '"System Manager"' in source.split("STAFF_ROLES =", 1)[1].split("\n", 1)[0]
+    assert "from egid.audit import record_event" in source
+    assert '"Investor Journey Stage Advanced"' in source
+    assert "record_event(" in source
+
+
+def test_cancelled_or_completed_journey_cannot_advance():
+    source = (ROOT / "egid/api/journey.py").read_text()
+    assert 'doc.journey_status in {"Cancelled", "Completed"}' in source
+    assert "The current journey stage is invalid" in source
