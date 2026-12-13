@@ -118,3 +118,19 @@ def test_expert_availability_compares_normalized_time_values():
     source = (ROOT / "egid/api/expert_sessions.py").read_text()
     assert "from frappe.utils import get_datetime, get_time, getdate, now_datetime" in source
     assert "if get_time(end) <= get_time(start):" in source
+
+
+def test_expert_session_and_availability_lifecycle_are_audited_without_private_content():
+    source = (ROOT / "egid/api/expert_sessions.py").read_text()
+    assert "from egid.audit import record_event" in source
+    assert '"Expert Session Requested"' in source
+    assert '"Expert Session Updated"' in source
+    assert '"Expert Availability Created"' in source
+    assert '"Expert Availability Updated"' in source
+    assert '"Expert Availability Deleted"' in source
+    assert '"status " + current + " -> " + requested' in source
+    assert '"expert assignment changed"' in source
+    assert '"schedule changed"' in source
+    audit_section = source.split('record_event(\n        "Expert Session Requested"', 1)[1].split('_notify_session', 1)[0]
+    assert "investor_notes" not in audit_section
+    assert "meeting_url" not in audit_section
