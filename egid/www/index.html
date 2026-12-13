@@ -7816,14 +7816,14 @@ function updateGlobalIosSubheader(page) {
 }
 </script>
 
-<!-- EGID v4 Frappe integration; starts in demo mode until a Frappe URL is configured. -->
-<script src="/assets/egid/js/egid-api-adapter.js"></script>
+<!-- EGID Frappe integration: same-origin by default; live features unlock only after the Frappe health probe succeeds. -->
 <script>
   window.EGID_V4_CONFIG = {
-    apiBaseUrl: "",
-    features: { backend: true, investorPortal: false, brokerage: false, services: false, ownerAssets: false }
+    apiBaseUrl: window.location.origin,
+    features: { backend: true, investorPortal: true, brokerage: true, services: true, ownerAssets: true }
   };
 </script>
+<script src="/assets/egid/js/egid-api-adapter.js"></script>
 <script src="/assets/egid/js/egid-v4-frappe-bridge.js"></script>
 </body>
 
