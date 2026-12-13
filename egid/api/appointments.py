@@ -3,6 +3,8 @@ from urllib.parse import urlparse
 import frappe
 from frappe.utils import escape_html, get_datetime, now_datetime
 
+from egid.audit import record_event
+
 APPOINTMENT_TYPES = {"Site Visit", "Project Consultation", "Technical Consultation", "Licensing Consultation", "Other"}
 STAFF_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager", "System Manager"}
 ACTIVE_STATUSES = {"Confirmed", "Rescheduled"}
@@ -128,6 +130,7 @@ def request_appointment(payload=None):
         "requested_at": now_datetime(),
     })
     doc.insert(ignore_permissions=True)
+    record_event("Investor Appointment Requested", "Investor Appointment", doc.name, appointment_type + "; journey=" + (journey or "unlinked"))
     return {"name": doc.name, "appointment_status": doc.appointment_status}
 
 
@@ -147,6 +150,8 @@ def update_appointment(appointment_name=None, payload=None):
     doc = frappe.get_doc("Investor Appointment", appointment_name)
     doc.check_permission("write")
     current = doc.appointment_status
+    old_start = doc.confirmed_start
+    old_end = doc.confirmed_end
     requested_status = data.get("appointment_status")
     if requested_status is not None and not isinstance(requested_status, str):
         frappe.throw("Appointment status must be text.")
@@ -176,6 +181,17 @@ def update_appointment(appointment_name=None, payload=None):
     doc.confirmed_end = end
     doc.appointment_status = next_status
     doc.save()
+    changed = []
+    if next_status != current:
+        changed.append("status " + current + " -> " + next_status)
+    if start != old_start or end != old_end:
+        changed.append("confirmed schedule changed")
+    if "location" in data:
+        changed.append("location updated")
+    if "meeting_url" in data:
+        changed.append("meeting URL updated")
+    if changed:
+        record_event("Investor Appointment Updated", "Investor Appointment", doc.name, "; ".join(changed))
     return {
         "name": doc.name,
         "appointment_status": doc.appointment_status,
