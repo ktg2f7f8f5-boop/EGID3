@@ -83,6 +83,30 @@
   ],
   "permissions": [
     {
+      "role": "EGID Reviewer",
+      "read": 1,
+      "write": 1,
+      "create": 0,
+      "delete": 0,
+      "report": 1,
+      "export": 0,
+      "print": 1,
+      "email": 0,
+      "share": 0
+    },
+    {
+      "role": "EGID Manager",
+      "read": 1,
+      "write": 1,
+      "create": 0,
+      "delete": 0,
+      "report": 1,
+      "export": 0,
+      "print": 1,
+      "email": 0,
+      "share": 0
+    },
+    {
       "role": "System Manager",
       "read": 1,
       "write": 1,
