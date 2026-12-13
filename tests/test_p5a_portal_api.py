@@ -76,7 +76,7 @@ def test_non_investor_cannot_use_service_request_creation(monkeypatch):
         assert "EGID Investor" in str(exc)
     else:
         raise AssertionError("A service provider must not create investor requests.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 def test_invalid_service_category_is_rejected_before_insert(monkeypatch):
