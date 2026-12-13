@@ -1,6 +1,8 @@
 import frappe
 from frappe.utils import now_datetime
 
+from egid.audit import record_event
+
 INVESTOR_ROLE = "EGID Investor"
 PROFILE_FIELDS = [
     "name", "investor_name", "investor_type", "primary_email",
@@ -164,6 +166,7 @@ def create_professional_service_request(payload=None):
         "description": description,
     })
     doc.insert(ignore_permissions=True)
+    record_event("Professional Service Request Created", "Professional Service Request", doc.name, "service=" + (service_code or category or "unspecified"))
     result = {"name": doc.name, "request_status": doc.request_status}
     if catalog_item:
         result.update({"service_code": service_code, "service_title": catalog_item["title_ar"]})
@@ -195,9 +198,13 @@ def transition_professional_service_request(name, target_status, comment=None):
     doc = frappe.get_doc("Professional Service Request", name)
     if target_status not in SERVICE_STATUS_TRANSITIONS.get(doc.request_status, set()):
         frappe.throw("This professional service status transition is not allowed.")
+    current_status = doc.request_status
+    if comment is not None and not isinstance(comment, str):
+        frappe.throw("Workflow comment must be text.")
     doc.request_status = target_status
     doc.save(ignore_permissions=True)
-    if comment and isinstance(comment, str) and comment.strip() and hasattr(doc, "add_comment"):
+    record_event("Professional Service Request Status Changed", "Professional Service Request", doc.name, current_status + " -> " + target_status)
+    if comment and comment.strip() and hasattr(doc, "add_comment"):
         doc.add_comment("Comment", comment.strip()[:2000])
     return {"name": doc.name, "request_status": doc.request_status}
 
@@ -215,8 +222,12 @@ def assign_professional_service_request(name, assigned_to):
     name = name.strip()
     assigned_to = assigned_to.strip()
     doc = frappe.get_doc("Professional Service Request", name)
+    previous_assignee = doc.assigned_to
+    if previous_assignee == assigned_to:
+        return {"name": doc.name, "assigned_to": doc.assigned_to}
     doc.assigned_to = assigned_to
     doc.save(ignore_permissions=True)
+    record_event("Professional Service Request Assigned", "Professional Service Request", doc.name, (previous_assignee or "unassigned") + " -> " + assigned_to)
     if hasattr(doc, "add_comment"):
         doc.add_comment("Comment", "Assigned to " + assigned_to)
     return {"name": doc.name, "assigned_to": doc.assigned_to}
