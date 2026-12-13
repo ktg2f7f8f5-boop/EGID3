@@ -47,8 +47,6 @@ def test_frappe_bridge_uses_same_origin_and_gates_live_features_on_health():
 
 
 def test_adapter_calls_only_existing_whitelisted_frappe_methods():
-    import re
-
     adapter = (ROOT / "egid/public/js/egid-api-adapter.js").read_text(encoding="utf-8")
     assert adapter == (ROOT / "frontend/egid-api-adapter.js").read_text(encoding="utf-8")
     contracts = {
@@ -75,10 +73,8 @@ def test_adapter_calls_only_existing_whitelisted_frappe_methods():
     for module, methods in contracts.items():
         source = (ROOT / "egid/api" / module).read_text(encoding="utf-8")
         for method in methods:
-            assert re.search(
-                r"@frappe\\.whitelist(?:\\([^\\n]*\\))?\\s*def "
-                + re.escape(method)
-                + r"\\s*\\(",
-                source,
-            ), f"{module}.{method} must be a whitelisted Frappe API method"
+            definition = source.find(f"def {method}(")
+            assert definition >= 0, f"{module}.{method} must exist"
+            assert "@frappe.whitelist" in source[max(0, definition - 100):definition]
+
             assert f'"egid.api.{module[:-3]}.{method}"' in adapter
