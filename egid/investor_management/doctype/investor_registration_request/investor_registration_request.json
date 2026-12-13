@@ -1,0 +1,124 @@
+{
+  "doctype": "DocType",
+  "name": "Investor Registration Request",
+  "module": "Investor Management",
+  "custom": 0,
+  "istable": 0,
+  "is_submittable": 0,
+  "autoname": "format:IR-{#####}",
+  "engine": "InnoDB",
+  "track_changes": 1,
+  "allow_rename": 0,
+  "field_order": [
+    "full_name",
+    "investor_type",
+    "email",
+    "phone",
+    "country",
+    "application_status",
+    "reviewed_by",
+    "reviewed_on",
+    "review_notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "full_name",
+      "label": "Full Name",
+      "fieldtype": "Data",
+      "reqd": 1
+    },
+    {
+      "fieldname": "investor_type",
+      "label": "Investor Type",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Individual\nCompany\nConsortium\nOther"
+    },
+    {
+      "fieldname": "email",
+      "label": "Email",
+      "fieldtype": "Data",
+      "options": "Email",
+      "unique": 1
+    },
+    {
+      "fieldname": "phone",
+      "label": "Phone",
+      "fieldtype": "Data",
+      "unique": 1
+    },
+    {
+      "fieldname": "country",
+      "label": "Country",
+      "fieldtype": "Link",
+      "options": "Country"
+    },
+    {
+      "fieldname": "application_status",
+      "label": "Application Status",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "default": "Pending Review",
+      "options": "Pending Review\nApproved\nRejected\nWithdrawn"
+    },
+    {
+      "fieldname": "reviewed_by",
+      "label": "Reviewed By",
+      "fieldtype": "Link",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reviewed_on",
+      "label": "Reviewed On",
+      "fieldtype": "Datetime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "review_notes",
+      "label": "Internal Review Notes",
+      "fieldtype": "Small Text",
+      "permlevel": 0
+    }
+  ],
+  "permissions": [
+    {
+      "role": "EGID Reviewer",
+      "read": 1,
+      "write": 1,
+      "create": 0,
+      "delete": 0,
+      "report": 1,
+      "export": 0,
+      "print": 1,
+      "email": 0,
+      "share": 0
+    },
+    {
+      "role": "EGID Manager",
+      "read": 1,
+      "write": 1,
+      "create": 0,
+      "delete": 0,
+      "report": 1,
+      "export": 0,
+      "print": 1,
+      "email": 0,
+      "share": 0
+    },
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 0,
+      "report": 1,
+      "export": 0,
+      "print": 1,
+      "email": 0,
+      "share": 0
+    }
+  ],
+  "sort_field": "creation",
+  "sort_order": "DESC"
+}

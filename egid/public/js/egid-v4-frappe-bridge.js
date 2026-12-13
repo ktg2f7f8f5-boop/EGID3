@@ -11,7 +11,7 @@
   }
 
   function currentApiUrl() {
-    return String(currentApiInput()?.value || window.EGID_V4_CONFIG?.apiBaseUrl || "").trim();
+    return String(currentApiInput()?.value || window.EGID_V4_CONFIG?.apiBaseUrl || window.location.origin).trim().replace(/\/$/, "");
   }
 
   function ensureStatus() {
@@ -32,38 +32,62 @@
     const node = ensureStatus();
     if (!node.isConnected) return;
     const s = window.EGIDApi?.status?.() || {};
-    node.textContent = s.online && s.mode === "connected" && !s.error
+    const live = s.online && s.mode === "connected";
+    [["login-role", !live], ["reg-role", !live], ["reg-pass", !live]].forEach(function (entry) {
+      const control = document.getElementById(entry[0]);
+      const field = control?.closest(".field");
+      if (field) field.style.display = entry[1] ? "" : "none";
+    });
+    node.textContent = live && !s.error
       ? "🟢 متصل بخادم Frappe — استجابة API سليمة."
-      : s.online && s.error
+      : live && s.error
         ? "🟠 وصلنا إلى خادم Frappe لكن الطلب لم يكتمل: " + String(s.error).slice(0, 140)
         : "🟡 وضع تجريبي محلي — لا يتم إرسال البيانات إلى الخادم." + (s.error ? " · " + String(s.error).slice(0, 140) : "");
   }
 
   function configure() {
     if (!window.EGIDApi) return;
-    window.EGIDApi.configure({
-      apiBaseUrl: currentApiUrl(),
-      features: Object.assign({
-        backend: true,
-        investorPortal: false,
-        brokerage: false,
-        services: false,
-        ownerAssets: false
-      }, window.EGID_V4_CONFIG?.features || {})
-    });
+    const declared = window.EGID_V4_CONFIG?.features || {};
+    const ready = window.__EGID_FRAPPE_HEALTH_OK === true;
+    const features = Object.keys(declared).reduce(function (active, key) {
+      active[key] = ready && declared[key] === true;
+      return active;
+    }, { backend: ready });
+    window.EGIDApi.configure({ apiBaseUrl: currentApiUrl(), features: features });
     renderStatus();
+  }
+
+  async function probeBackend() {
+    const url = currentApiUrl();
+    window.__EGID_FRAPPE_HEALTH_OK = false;
+    configure();
+    if (!url) return { source: "demo", data: null };
+    try {
+      const response = await fetch(url + "/api/method/" + API_METHODS.health, {
+        method: "GET",
+        credentials: "include",
+        headers: { Accept: "application/json" }
+      });
+      const body = await response.json().catch(function () { return {}; });
+      if (!response.ok || body.exc || body.message?.ok !== true) {
+        throw new Error(body.message || ("HTTP " + response.status));
+      }
+      window.__EGID_FRAPPE_HEALTH_OK = true;
+      configure();
+      const result = await window.EGIDApi.checkHealth();
+      renderStatus();
+      return result;
+    } catch (error) {
+      window.__EGID_FRAPPE_HEALTH_OK = false;
+      configure();
+      renderStatus();
+      return { source: "demo", data: null, error: String(error && error.message || error) };
+    }
   }
 
   function installHealthCheck() {
     window.testCloudBridgeHealth = async function () {
-      configure();
-      const url = currentApiUrl();
-      if (!url) {
-        renderStatus();
-        if (typeof window.toast === "function") window.toast("أدخل رابط موقع Frappe أولاً؛ سيظل النظام في الوضع التجريبي.");
-        return;
-      }
-      const result = await window.EGIDApi.checkHealth();
+      const result = await probeBackend();
       renderStatus();
       if (typeof window.toast === "function") {
         window.toast(result.source === "backend" && result.data?.ok
@@ -78,7 +102,9 @@
     const original = window.saveCloudBridgeConfig;
     window.saveCloudBridgeConfig = function () {
       const result = original.apply(this, arguments);
+      window.__EGID_FRAPPE_HEALTH_OK = false;
       configure();
+      probeBackend();
       return result;
     };
     window.__EGID_V4_SAVE_HOOKED = true;
@@ -177,6 +203,7 @@
     installHealthCheck();
     installSaveHook();
     installCatalog();
+    probeBackend();
 
     const observer = new MutationObserver(function () {
       installSaveHook();
@@ -185,7 +212,7 @@
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener("egid:connection-change", renderStatus);
-    window.addEventListener("pageshow", configure);
+    window.addEventListener("pageshow", probeBackend);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
