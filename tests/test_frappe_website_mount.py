@@ -44,3 +44,41 @@ def test_frappe_bridge_uses_same_origin_and_gates_live_features_on_health():
     assert "async function probeBackend()" in bridge
     assert 'body.message?.ok !== true' in bridge
     assert "window.addEventListener(\"pageshow\", probeBackend)" in bridge
+
+
+def test_adapter_calls_only_existing_whitelisted_frappe_methods():
+    import re
+
+    adapter = (ROOT / "egid/public/js/egid-api-adapter.js").read_text(encoding="utf-8")
+    assert adapter == (ROOT / "frontend/egid-api-adapter.js").read_text(encoding="utf-8")
+    contracts = {
+        "health.py": ["ping"],
+        "assets.py": ["list_published_assets"],
+        "owner_assets.py": ["list_my_assets", "create_my_asset"],
+        "portal.py": [
+            "get_my_portal",
+            "create_brokerage_request",
+            "get_professional_service_catalog",
+            "create_professional_service_request",
+            "transition_professional_service_request",
+            "assign_professional_service_request",
+        ],
+        "expert_sessions.py": [
+            "request_expert_session",
+            "get_my_expert_sessions",
+            "manage_expert_session",
+            "get_my_expert_availability",
+            "save_expert_availability",
+            "delete_expert_availability",
+        ],
+    }
+    for module, methods in contracts.items():
+        source = (ROOT / "egid/api" / module).read_text(encoding="utf-8")
+        for method in methods:
+            assert re.search(
+                r"@frappe\\.whitelist(?:\\([^\\n]*\\))?\\s*def "
+                + re.escape(method)
+                + r"\\s*\\(",
+                source,
+            ), f"{module}.{method} must be a whitelisted Frappe API method"
+            assert f'"egid.api.{module[:-3]}.{method}"' in adapter
