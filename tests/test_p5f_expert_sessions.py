@@ -1,4 +1,4 @@
-""""Source-contract tests for client/expert session scheduling."""
+"""Source-contract tests for client/expert session scheduling."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,4 +134,3 @@ def test_expert_session_and_availability_lifecycle_are_audited_without_private_c
     audit_section = source.split('record_event(\n        "Expert Session Requested"', 1)[1].split('_notify_session', 1)[0]
     assert "investor_notes" not in audit_section
     assert "meeting_url" not in audit_section
-"
