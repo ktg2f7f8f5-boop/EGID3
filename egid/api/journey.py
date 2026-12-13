@@ -1,5 +1,6 @@
 import frappe
 from frappe.utils import escape_html, now_datetime
+from egid.audit import record_event
 
 STAGES = [
     "Registration", "Profile Verification", "Needs Assessment",
@@ -7,7 +8,7 @@ STAGES = [
     "Financial Review", "Legal Review", "Licensing", "Contracting",
     "Implementation", "Operation Readiness", "Completed",
 ]
-STAFF_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager"}
+STAFF_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager", "System Manager"}
 
 
 def _investor_profile():
@@ -37,6 +38,10 @@ def transition_journey_stage(journey_name, target_stage, notes=None):
     if target_stage not in STAGES:
         frappe.throw("Unknown investor journey stage.")
     doc = frappe.get_doc("Investor Journey", journey_name)
+    if doc.journey_status in {"Cancelled", "Completed"}:
+        frappe.throw("A cancelled or completed journey cannot be advanced.")
+    if doc.current_stage not in STAGES:
+        frappe.throw("The current journey stage is invalid; staff review is required.")
     current_index = STAGES.index(doc.current_stage)
     target_index = STAGES.index(target_stage)
     if target_index != current_index + 1:
@@ -70,4 +75,10 @@ def transition_journey_stage(journey_name, target_stage, notes=None):
     doc.current_stage = target_stage
     doc.journey_status = "Completed" if is_final else "In Progress"
     doc.save(ignore_permissions=True)
+    record_event(
+        "Investor Journey Stage Advanced",
+        "Investor Journey",
+        doc.name,
+        f"{STAGES[current_index]} -> {target_stage}",
+    )
     return doc.as_dict()
