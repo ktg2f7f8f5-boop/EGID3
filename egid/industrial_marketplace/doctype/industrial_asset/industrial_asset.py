@@ -5,8 +5,8 @@ ASSET_TRANSITIONS = {
     "Draft": {"Pending Review"},
     "Pending Review": {"Draft", "Approved"},
     "Approved": {"Published"},
-    "Published": {"Archived"},
-    "Reserved": {"Closed", "Archived"},
+    "Published": {"Reserved", "Archived"},
+    "Reserved": {"Published", "Closed", "Archived"},
     "Closed": {"Archived"},
     "Archived": set(),
 }
