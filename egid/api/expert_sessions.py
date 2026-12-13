@@ -1,6 +1,8 @@
 from urllib.parse import urlparse
 
 import frappe
+
+from egid.audit import record_event
 from frappe.utils import get_datetime, get_time, getdate, now_datetime
 
 STAFF_ROLES = {"EGID Case Officer", "EGID Reviewer", "EGID Manager", "System Manager"}
@@ -180,6 +182,12 @@ def save_expert_availability(payload=None):
         doc = frappe.get_doc({"doctype": "Expert Availability", "expert_user": target, **values})
         doc.insert(ignore_permissions=True)
     doc.save() if data.get("name") else None
+    record_event(
+        "Expert Availability Updated" if data.get("name") else "Expert Availability Created",
+        "Expert Availability",
+        doc.name,
+        "expert=" + doc.expert_user + "; fields=" + ",".join(sorted(values.keys())),
+    )
     return {"name": doc.name, "expert_user": doc.expert_user, "weekday": doc.weekday,
             "start_time": doc.start_time, "end_time": doc.end_time, "enabled": doc.enabled}
 
@@ -194,6 +202,7 @@ def delete_expert_availability(name=None):
     if not is_staff and doc.expert_user != user:
         frappe.throw("Experts may delete only their own availability.", frappe.PermissionError)
     doc.delete(ignore_permissions=True)
+    record_event("Expert Availability Deleted", "Expert Availability", name, "expert=" + target)
     return {"deleted": True, "name": name}
 
 
@@ -227,6 +236,12 @@ def request_expert_session(payload=None):
         "session_status": "Requested", "requested_at": now_datetime()
     })
     doc.insert(ignore_permissions=True)
+    record_event(
+        "Expert Session Requested",
+        "Expert Session",
+        doc.name,
+        "service_request=" + service_request + "; type=" + session_type,
+    )
     _notify_session(doc, "new session requested")
     return {"name": doc.name, "session_status": doc.session_status}
 
@@ -274,6 +289,9 @@ def manage_expert_session(session_name=None, payload=None):
             frappe.throw("The selected user does not have the EGID Service Provider role.")
         doc.expert_user = expert
     current = doc.session_status
+    previous_expert = doc.expert_user
+    previous_start = doc.scheduled_start
+    previous_end = doc.scheduled_end
     requested = data.get("session_status", current)
     if not isinstance(requested, str) or requested not in TRANSITIONS and requested != current:
         frappe.throw("Invalid session status.")
@@ -305,7 +323,21 @@ def manage_expert_session(session_name=None, payload=None):
     doc.save()
     if "expert_user" in data:
         frappe.db.set_value("Professional Service Request", doc.service_request, "assigned_to", doc.expert_user)
-    changed = ", ".join(sorted(data.keys()))
-    _notify_session(doc, "updated: " + changed)
+    changed = []
+    if requested != current:
+        changed.append("status " + current + " -> " + requested)
+    if doc.expert_user != previous_expert:
+        changed.append("expert assignment changed")
+    if doc.scheduled_start != previous_start or doc.scheduled_end != previous_end:
+        changed.append("schedule changed")
+    if "session_mode" in data:
+        changed.append("session mode updated")
+    if "location" in data:
+        changed.append("location updated")
+    if "meeting_url" in data:
+        changed.append("meeting URL updated")
+    if changed:
+        record_event("Expert Session Updated", "Expert Session", doc.name, "; ".join(changed))
+    _notify_session(doc, "updated: " + ", ".join(changed or ["no-op"]))
     return {"name": doc.name, "session_status": doc.session_status, "expert_user": doc.expert_user,
             "scheduled_start": doc.scheduled_start, "scheduled_end": doc.scheduled_end}
