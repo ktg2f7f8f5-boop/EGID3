@@ -27,3 +27,10 @@ def test_asset_status_transition_is_server_gated():
     assert 'target_status == "Published"' in source
     assert "frappe.flags.egid_asset_transition = True" in source
     assert "doc.save(ignore_permissions=True)" in source
+
+
+def test_published_asset_can_be_reserved_and_reservation_can_be_released():
+    source = Path("egid/industrial_marketplace/doctype/industrial_asset/industrial_asset.py").read_text(encoding="utf-8")
+    assert '"Published": {"Reserved", "Archived"}' in source
+    assert '"Reserved": {"Published", "Closed", "Archived"}' in source
+    assert 'target_status in {"Draft", "Archived", "Reserved", "Closed"}' in source
