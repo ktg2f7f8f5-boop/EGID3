@@ -78,7 +78,7 @@
       "fieldname": "review_notes",
       "label": "Internal Review Notes",
       "fieldtype": "Small Text",
-      "permlevel": 1
+      "permlevel": 0
     }
   ],
   "permissions": [
