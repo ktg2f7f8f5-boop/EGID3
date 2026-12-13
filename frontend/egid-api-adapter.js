@@ -5,7 +5,7 @@
 (function (root) {
   "use strict";
   const defaults = { backend: false, investorPortal: false, brokerage: false, services: false, ownerAssets: false };
-  const config = root.EGID_CONFIG || {};
+  const config = root.EGID_CONFIG || root.EGID_V4_CONFIG || {};
   let features = Object.assign({}, defaults, config.features || {});
   let baseUrl = String(config.apiBaseUrl || "").trim().replace(/\/$/, "");
   const state = { mode: "demo", online: false, checkedAt: null, error: null };
