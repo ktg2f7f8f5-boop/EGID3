@@ -63,3 +63,15 @@ def test_appointment_permissions_are_registered_for_list_and_document_access():
     assert '"Investor Appointment": "egid.permissions.has_permission"' in hooks
     assert 'if doc.doctype == "Investor Appointment":' in permissions
     assert 'return "investor = " + esc(own) if own else "1=0"' in permissions
+
+
+def test_appointment_requests_and_staff_updates_are_audited_without_private_notes():
+    source = (ROOT / "egid/api/appointments.py").read_text(encoding="utf-8")
+    assert "from egid.audit import record_event" in source
+    assert '"Investor Appointment Requested"' in source
+    assert '"Investor Appointment Updated"' in source
+    assert 'changed.append("confirmed schedule changed")' in source
+    assert 'changed.append("location updated")' in source
+    assert 'changed.append("meeting URL updated")' in source
+    # Audit payloads deliberately exclude investor notes, meeting URLs, and raw form data.
+    assert 'record_event("Investor Appointment Updated", "Investor Appointment", doc.name, "; ".join(changed))' in source
