@@ -26,3 +26,10 @@ def test_journey_transition_uses_declared_child_table():
     source = (ROOT / "egid/api/journey.py").read_text()
     assert 'doc.append("stage_history"' in source
     assert 'doc.save(ignore_permissions=True)' in source
+
+
+def test_journey_stage_is_a_complete_frappe_python_package():
+    package = ROOT / "egid/investor_journey/doctype/investor_journey_stage"
+    assert (package / "__init__.py").exists()
+    source = (package / "investor_journey_stage.py").read_text()
+    assert "class InvestorJourneyStage(Document):" in source
