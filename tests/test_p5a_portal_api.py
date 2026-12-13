@@ -89,7 +89,7 @@ def test_invalid_service_category_is_rejected_before_insert(monkeypatch):
         assert "Unsupported professional service category" in str(exc)
     else:
         raise AssertionError("An unsupported service category must be rejected.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 
@@ -119,7 +119,7 @@ def test_non_object_service_payload_is_rejected(monkeypatch):
         assert "JSON object" in str(exc)
     else:
         raise AssertionError("A non-object request body must be rejected.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 def test_non_text_service_description_is_rejected(monkeypatch):
@@ -133,7 +133,7 @@ def test_non_text_service_description_is_rejected(monkeypatch):
         assert "must be text values" in str(exc)
     else:
         raise AssertionError("A non-text description must be rejected.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 def test_v4_service_catalog_has_all_thirteen_stable_codes(monkeypatch):
@@ -170,7 +170,7 @@ def test_unknown_catalog_service_code_is_rejected_before_insert(monkeypatch):
         assert "Unsupported professional service code" in str(exc)
     else:
         raise AssertionError("Unknown service codes must be rejected.")
-    assert created == {}
+    assert created == {"audit_events": []}
 
 
 def test_legacy_service_category_remains_supported(monkeypatch):
