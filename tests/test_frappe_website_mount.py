@@ -22,3 +22,10 @@ def test_all_scripts_loaded_by_frappe_bridge_are_packaged():
         "egid-professional-services.js",
     ):
         assert (public_js / name).is_file()
+
+def test_bridge_reports_api_errors_without_false_green_connected_state():
+    source = (ROOT / "frontend/egid-v4-frappe-bridge.js").read_text(encoding="utf-8")
+    packaged = (ROOT / "egid/public/js/egid-v4-frappe-bridge.js").read_text(encoding="utf-8")
+    assert source == packaged
+    assert 's.mode === "connected" && !s.error' in source
+    assert 'وصلنا إلى خادم Frappe لكن الطلب لم يكتمل' in source
