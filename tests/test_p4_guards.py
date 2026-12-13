@@ -27,3 +27,21 @@ def test_asset_status_transition_is_server_gated():
     assert 'target_status == "Published"' in source
     assert "frappe.flags.egid_asset_transition = True" in source
     assert "doc.save(ignore_permissions=True)" in source
+
+
+def test_v4_opportunity_gis_marks_unverified_coordinates_and_survey_dimensions():
+    source = Path("frontend/egid-opportunity-gis.js").read_text(encoding="utf-8")
+    root_html = Path("index.html").read_text(encoding="utf-8")
+    site_html = Path("site/index.html").read_text(encoding="utf-8")
+    assert 'asset.coordinateStatus === "Verified"' in source
+    assert 'return { lat: pair[0], lng: pair[1], verified: verified' in source
+    assert 'asset.surveyUnits === "m" ? localArea(points) : null' in source
+    assert "إحداثيات مرجعية غير معتمدة" in source
+    assert "وحدات CAD غير مؤكدة" in source
+    assert "frontend/egid-opportunity-gis.js" in root_html
+    assert "frontend/egid-opportunity-gis.js" in site_html
+    assert "coordinateStatus: 'Submitted'" in root_html
+    assert "surveyUnits: 'Unknown'" in root_html
+    assert "status: 'قيد التحقق'" in root_html
+    assert "P1–P4 معتمد مساحياً" not in root_html
+    assert "P1–P4 معتمد مساحياً" not in site_html
