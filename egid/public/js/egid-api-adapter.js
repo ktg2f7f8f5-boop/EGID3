@@ -45,6 +45,13 @@
     config: function () { return { features: Object.assign({}, features), configured: !!baseUrl }; },
     status: function () { return Object.assign({}, state); },
     checkHealth: function () { return request("egid.api.health.ping"); },
+    login: function (identifier, password) {
+      return request("login", { usr: identifier, pwd: password });
+    },
+    logout: function () { return request("logout", {}); },
+    submitInvestorRegistration: function (payload) {
+      return request("egid.api.registration.submit_investor_registration", { payload: payload || {} });
+    },
     listPublishedAssets: function (start, pageLength) { return request("egid.api.assets.list_published_assets", undefined, { start: String(start || 0), page_length: String(pageLength || 20) }); },
     listMyAssets: function (start, pageLength) {
       if (!features.ownerAssets) return Promise.resolve({ source: "demo", data: null });
