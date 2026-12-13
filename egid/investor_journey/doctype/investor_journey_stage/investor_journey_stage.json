@@ -1,0 +1,55 @@
+{
+  "doctype": "DocType",
+  "name": "Investor Journey Stage",
+  "module": "Investor Journey",
+  "custom": 0,
+  "istable": 1,
+  "engine": "InnoDB",
+  "track_changes": 0,
+  "field_order": [
+    "stage",
+    "stage_status",
+    "started_on",
+    "completed_on",
+    "updated_by",
+    "notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "stage",
+      "label": "Stage",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Registration\nProfile Verification\nNeeds Assessment\nOpportunity Matching\nSite Selection\nTechnical Review\nFinancial Review\nLegal Review\nLicensing\nContracting\nImplementation\nOperation Readiness\nCompleted"
+    },
+    {
+      "fieldname": "stage_status",
+      "label": "Stage Status",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "options": "Not Started\nIn Progress\nOn Hold\nCompleted\nCancelled"
+    },
+    {
+      "fieldname": "started_on",
+      "label": "Started On",
+      "fieldtype": "Datetime"
+    },
+    {
+      "fieldname": "completed_on",
+      "label": "Completed On",
+      "fieldtype": "Datetime"
+    },
+    {
+      "fieldname": "updated_by",
+      "label": "Updated By",
+      "fieldtype": "Link",
+      "options": "User"
+    },
+    {
+      "fieldname": "notes",
+      "label": "Notes",
+      "fieldtype": "Small Text"
+    }
+  ],
+  "permissions": []
+}
