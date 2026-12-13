@@ -14,6 +14,7 @@
     "current_stage",
     "journey_status",
     "assigned_to",
+    "stage_history",
     "target_completion_date"
   ],
   "fields": [
@@ -49,6 +50,13 @@
       "fieldname": "target_completion_date",
       "label": "Target Completion Date",
       "fieldtype": "Date",
+      "reqd": 0
+    },
+    {
+      "fieldname": "stage_history",
+      "label": "Stage History",
+      "fieldtype": "Table",
+      "options": "Investor Journey Stage",
       "reqd": 0
     }
   ],
