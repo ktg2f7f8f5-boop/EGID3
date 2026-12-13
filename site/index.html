@@ -1583,7 +1583,7 @@
 
           <!-- Quick Zone & 10th of Ramadan Master Coordinates Selector -->
           <div class="stage-chips" id="sat-zone-chips" style="margin:0 0 8px;">
-            <button class="stage-chip done" onclick="focusSatelliteZone('قطعة 18 — شرق الروبيكي (6P3X+RJ9)', 30.2045494, 31.7491197, 'العاشر من رمضان')">📍 قطعة 18 (الموقع الفعلي)</button>
+            <button class="stage-chip done" onclick="focusSatelliteZone('قطعة 18 — شرق الروبيكي (6P3X+RJ9)', 30.2045494, 31.7491197, 'العاشر من رمضان')">📍 قطعة 18 (موقع مرجعي)</button>
             <button class="stage-chip" onclick="focusSatelliteZone('العاشر من رمضان — المنطقة الثقيلة A1–A6', 30.2890, 31.7410, 'العاشر من رمضان')">العاشر A1–A6 (ثقيلة)</button>
             <button class="stage-chip" onclick="focusSatelliteZone('العاشر من رمضان — المنطقة المتوسطة B1–B4', 30.2995, 31.7426, 'العاشر من رمضان')">العاشر B1–B4 (متوسطة)</button>
             <button class="stage-chip" onclick="focusSatelliteZone('العاشر من رمضان — المنطقة الصغيرة C1–C5', 30.3105, 31.7580, 'العاشر من رمضان')">العاشر C1–C5 (صغيرة)</button>
@@ -1620,11 +1620,11 @@
             <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;flex-wrap:wrap;gap:8px;font-size:12px;background:var(--bg-soft);">
               <div>
                 <strong id="sat-focus-label" style="color:var(--accent);">📍 قطعة 18 — شرق الروبيكي (6P3X+RJ9)</strong>
-                <span id="sat-focus-coords" style="color:var(--text-muted);margin-inline-start:8px;">WGS84: 30.2045494, 31.7491197 (30°12'16.4"N 31°44'56.8"E)</span>
+                <span id="sat-focus-coords" style="color:var(--text-muted);margin-inline-start:8px;">مرجع WGS84 غير معتمد: 30.2045494, 31.7491197 (30°12'16.4"N 31°44'56.8"E)</span>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <a id="sat-gmaps-link" class="btn-sm primary" href="https://www.google.com/maps/search/?api=1&amp;query=30.2045494,31.7491197" target="_blank" rel="noopener">📍 فتح دبوس خرائط جوجل (دقيق)</a>
-                <a id="sat-gmaps-pin18" class="btn-sm ok" href="https://maps.app.goo.gl/dtAsXnwoXrsTe8m46?g_st=ic" target="_blank" rel="noopener">📌 رابط قطعة 18 المعتمد</a>
+                <a id="sat-gmaps-link" class="btn-sm primary" href="https://www.google.com/maps/search/?api=1&amp;query=30.2045494,31.7491197" target="_blank" rel="noopener">📍 فتح الموقع المرجعي في Google Maps</a>
+                <a id="sat-gmaps-pin18" class="btn-sm ok" href="https://maps.app.goo.gl/dtAsXnwoXrsTe8m46?g_st=ic" target="_blank" rel="noopener">📌 رابط مشاركة الموقع (قيد التحقق)</a>
                 <a id="sat-mapsme-link" class="btn-sm" href="https://www.openstreetmap.org/?mlat=30.2045494&amp;mlon=31.7491197#map=17/30.2045494/31.7491197" target="_blank" rel="noopener">🗺️ فتح OSM / Maps.me</a>
                 <button class="btn-sm" onclick="openAssetModal('AST-18')">📐 تفاصيل قطعة 18</button>
               </div>
@@ -2792,7 +2792,7 @@
   };
 
   const DEFAULT_ASSETS = [
-    { id: 'AST-18', authority: 'nuca', name: 'قطعة أرض رقم 18 — شرق الروبيكي (مطورين)', gov: 'الشرقية', city: 'العاشر من رمضان', zone: 'المنطقة الصناعية للمطورين شرق الروبيكي', parcel: 'قطعة 18 (P1–P4 معتمد مساحياً)', sector: 'الصناعات الغذائية', license: 'خريطة مساحية معتمدة — جهاز العاشر', readiness: 'أرض مرفقة للبناء (غير منتظم)', fitoutCost: '4,200,000 ج.م', coords: '30.2045494,31.7491197', plusCode: '6P3X+RJ9 10th of Ramadan City 1', dms: '30°12\'16.4"N 31°44\'56.8"E', surveyCoords: { P1:'8007.104E / 3081.595N (30.2046690, 31.7487879)', P2:'8041.712E / 3033.151N (30.2042320, 31.7491476)', P3:'8071.001E / 3054.801N (30.2044273, 31.7494520)', P4:'8036.296E / 3103.808N (30.2048694, 31.7490913)' }, boundaries: 'بحري: 36.67م (قطعة 17) | قبلي: 36.24م (قطعة 19) | شرقي: 59.48م (مرافق ثم شارع) | غربي: 59.57م (حرم مرافق)', type: 'أرض', op: 'بيع', area: '2,180.95 م²', areaNum: 2181, height: '—', power: '300 ك.ف.أ', powerNum: 300, price: '9,850,000 ج.م', priceNum: 9850000, status: 'معتمد مساحياً', verificationStage: 11, desc: 'قطعة أرض صناعية رقم 18 (صناعات غذائية) بالمنطقة الصناعية للمطورين شرق الروبيكي — جهاز تنمية مدينة العاشر من رمضان. مساحة 2180.95 م² بأبعاد معتمدة وإحداثيات P1-P4.' },
+    { id: 'AST-18', authority: 'nuca', name: 'قطعة أرض رقم 18 — شرق الروبيكي (مطورين)', gov: 'الشرقية', city: 'العاشر من رمضان', zone: 'المنطقة الصناعية للمطورين شرق الروبيكي', parcel: 'قطعة 18 (P1–P4 مرجعية قيد التحقق)', sector: 'الصناعات الغذائية', license: 'مستندات الترخيص والرفع المساحي قيد المراجعة', readiness: 'أرض مرفقة للبناء (غير منتظم)', fitoutCost: '4,200,000 ج.م', coords: '30.2045494,31.7491197', coordinateStatus: 'Submitted', coordinateSource: 'Legacy V30 reference pin', surveyCoordinatesStatus: 'Unverified', surveyUnits: 'Unknown', surveyCrs: 'Unknown', plusCode: '6P3X+RJ9 10th of Ramadan City 1', dms: '30°12\'16.4"N 31°44\'56.8"E', surveyCoords: { P1:'8007.104E / 3081.595N (30.2046690, 31.7487879)', P2:'8041.712E / 3033.151N (30.2042320, 31.7491476)', P3:'8071.001E / 3054.801N (30.2044273, 31.7494520)', P4:'8036.296E / 3103.808N (30.2048694, 31.7490913)' }, boundaries: 'بحري: 36.67م (قطعة 17) | قبلي: 36.24م (قطعة 19) | شرقي: 59.48م (مرافق ثم شارع) | غربي: 59.57م (حرم مرافق)', type: 'أرض', op: 'بيع', area: '2,180.95 م²', areaNum: 2181, height: '—', power: '300 ك.ف.أ', powerNum: 300, price: '9,850,000 ج.م', priceNum: 9850000, status: 'قيد التحقق', verificationStage: 11, desc: 'قطعة أرض صناعية رقم 18 (صناعات غذائية) بالمنطقة الصناعية للمطورين شرق الروبيكي — جهاز تنمية مدينة العاشر من رمضان. مساحة مرجعية 2180.95 م²؛ ونقاط P1-P4 للعرض الاسترشادي فقط وتظل قيد التحقق حتى مراجعة أصل الرفع المساحي وملف CAD.' },
     { id: 'AST-1', authority: 'ida', name: 'مصنع جاهز — المنطقة الصناعية A', gov: 'الشرقية', city: 'العاشر من رمضان', zone: 'المنطقة الصناعية الثالثة', parcel: 'قطعة 42 / بلوك B', sector: 'الصناعات البلاستيكية', license: 'مرخص بالكامل', readiness: 'جاهز للتشغيل الفوري', fitoutCost: '150,000 ج.م', coords: '30.2995,31.7426', type: 'مصنع', op: 'إيجار', area: '1,050 م²', areaNum: 1050, height: '8 م', power: '300 ك.ف.أ', powerNum: 300, price: '95,000 ج.م/شهر', priceNum: 95000, status: 'معتمد داخلياً', verificationStage: 11, desc: 'مصنع جاهز للتشغيل الفوري مع مكاتب إدارية ورصيف تحميل.' },
     { id: 'AST-2', authority: 'gafi', name: 'مخزن لوجستي مبرد B', gov: 'الشرقية', city: 'العاشر من رمضان', zone: 'المنطقة اللوجستية', parcel: 'قطعة 11 / بلوك A', sector: 'الصناعات الغذائية', license: 'مرخص بالكامل', readiness: 'جاهز للتشغيل الفوري', fitoutCost: '80,000 ج.م', coords: '30.3120,31.7510', type: 'مخزن', op: 'إيجار', area: '2,400 م²', areaNum: 2400, height: '10 م', power: '400 ك.ف.أ', powerNum: 400, price: '140,000 ج.م/شهر', priceNum: 140000, status: 'معتمد داخلياً', verificationStage: 11, desc: 'مستودع لوجستي بارتفاع عالٍ وساحة مناورة للشاحنات.' },
     { id: 'AST-3', authority: 'ida', name: 'أرض صناعية — قطعة 17', gov: 'الشرقية', city: 'العاشر من رمضان', zone: 'المنطقة الصناعية الثالثة', parcel: 'قطعة 17 / بلوك C', sector: 'الصناعات الهندسية', license: 'تخصيص ساري', readiness: 'أرض مرفقة للبناء', fitoutCost: '4,500,000 ج.م', coords: '30.2850,31.7600', type: 'أرض', op: 'بيع', area: '3,000 م²', areaNum: 3000, height: '—', power: '200 ك.ف.أ', powerNum: 200, price: '12,000,000 ج.م', priceNum: 12000000, status: 'متاح للمعاينة', verificationStage: 10, desc: 'أرض صناعية مرفّقة بالكامل في المنطقة الصناعية الثالثة.' },
@@ -7815,6 +7815,8 @@ function updateGlobalIosSubheader(page) {
   screen.insertBefore(strip, screen.firstChild);
 }
 </script>
+
+<script src="./frontend/egid-opportunity-gis.js"></script>
 
 <!-- EGID v4 Frappe integration; starts in demo mode until a Frappe URL is configured. -->
 <script src="./frontend/egid-api-adapter.js"></script>
